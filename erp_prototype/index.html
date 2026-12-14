@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dae-A ERP 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f9; --panel:#ffffff; --panel-2:#f8fafc; --line:#e3e8ef; --line-2:#cfd7e2;
+  --text:#18212f; --text-2:#4a5568; --muted:#7b8798;
+  --brand:#1f5fbf; --brand-2:#e8f0fc; --brand-ink:#ffffff;
+  --ok:#1a7f4b; --ok-bg:#e6f5ec; --warn:#a15c00; --warn-bg:#fdf1de; --bad:#c0392b; --bad-bg:#fbe9e7;
+  --info:#5b4bb7; --info-bg:#efecfb;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --radius:10px;
+  --nav-w:232px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f141b; --panel:#171d26; --panel-2:#1c2430; --line:#2a3340; --line-2:#3a4553;
+    --text:#e6ebf2; --text-2:#b4bfcd; --muted:#8592a3;
+    --brand:#5b9bff; --brand-2:#1b2a42; --brand-ink:#0b1220;
+    --ok:#4cc38a; --ok-bg:#12301f; --warn:#f0b35a; --warn-bg:#33270f; --bad:#ff7b6b; --bad-bg:#3a1714;
+    --info:#a99bff; --info-bg:#251f45; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --panel:#171d26; --panel-2:#1c2430; --line:#2a3340; --line-2:#3a4553;
+  --text:#e6ebf2; --text-2:#b4bfcd; --muted:#8592a3;
+  --brand:#5b9bff; --brand-2:#1b2a42; --brand-ink:#0b1220;
+  --ok:#4cc38a; --ok-bg:#12301f; --warn:#f0b35a; --warn-bg:#33270f; --bad:#ff7b6b; --bad-bg:#3a1714;
+  --info:#a99bff; --info-bg:#251f45; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.55 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.muted{color:var(--muted)}
+.app{display:grid;grid-template-columns:var(--nav-w) 1fr;min-height:100vh}
+
+/* ── nav ── */
+.nav{background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700}
+.brand b{display:block;font-size:15px}
+.brand span{font-size:12px;color:var(--muted)}
+.nav h6{margin:14px 10px 6px;font-size:11.5px;letter-spacing:.06em;color:var(--muted);font-weight:500}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--text-2);text-decoration:none;font-size:14.5px}
+.nav a:hover{background:var(--panel-2)}
+.nav a.on{background:var(--brand-2);color:var(--brand);font-weight:700}
+.nav .step{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-2);display:grid;place-items:center;font-size:12px;flex:none}
+.nav a.on .step{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.nav .badge{margin-left:auto;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--bad-bg);color:var(--bad);font-weight:700}
+.nav .foot{margin:22px 10px 0;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+
+/* ── main ── */
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.top h1{font-size:19px;margin:0}
+.top .sub{color:var(--muted);font-size:13.5px}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;width:300px}
+.search input{border:0;background:transparent;outline:0;width:100%}
+.kbd{font-size:11px;border:1px solid var(--line-2);border-radius:4px;padding:0 5px;color:var(--muted)}
+.content{padding:22px 28px 60px;max-width:1500px}
+.sample{white-space:nowrap;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--warn-bg);color:var(--warn);font-weight:700}
+
+/* ── generic ── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.card-h h3{margin:0;font-size:16px}
+.card-b{padding:16px 18px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--panel-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:4px 9px;font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:13.5px;cursor:pointer}
+.chip.on{background:var(--text);color:var(--panel);border-color:var(--text)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.t-ok{background:var(--ok-bg);color:var(--ok)} .t-warn{background:var(--warn-bg);color:var(--warn)}
+.t-bad{background:var(--bad-bg);color:var(--bad)} .t-info{background:var(--info-bg);color:var(--info)}
+.t-brand{background:var(--brand-2);color:var(--brand)} .t-gray{background:var(--panel-2);color:var(--text-2);border:1px solid var(--line)}
+.fac{display:inline-grid;place-items:center;min-width:30px;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px}
+.fac.F1{background:#e3f1ff;color:#155fa8} .fac.F2{background:#e9f8ee;color:#1d7a45} .fac.F5{background:#f6ecff;color:#7a3db8}
+:root[data-theme="dark"] .fac.F1{background:#13304f;color:#8cc3ff} :root[data-theme="dark"] .fac.F2{background:#123322;color:#7fd8a5} :root[data-theme="dark"] .fac.F5{background:#2c1b42;color:#cfa8ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .fac.F1{background:#13304f;color:#8cc3ff}:root:not([data-theme="light"]) .fac.F2{background:#123322;color:#7fd8a5}:root:not([data-theme="light"]) .fac.F5{background:#2c1b42;color:#cfa8ff}}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .sp{flex:1}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;user-select:none}
+
+/* ── table ── */
+.tw{overflow:auto;max-height:calc(100vh - 250px)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{position:sticky;top:0;background:var(--panel-2);font-size:13px;color:var(--text-2);font-weight:700;z-index:1;white-space:nowrap}
+tbody tr:hover td{background:var(--panel-2)}
+tbody tr.sel td{background:var(--brand-2)}
+tr.click{cursor:pointer}
+td.em{font-weight:700;white-space:nowrap}
+td.mono{white-space:nowrap}
+.zero{color:var(--muted)}
+.need{color:var(--bad);font-weight:700}
+th.grp{text-align:center;border-left:1px solid var(--line)}
+td.bl,th.bl{border-left:1px solid var(--line)}
+input.cell{width:96px;text-align:right;border:1px solid transparent;background:transparent;border-radius:6px;padding:3px 6px;font-variant-numeric:tabular-nums}
+input.cell:hover{border-color:var(--line-2)}
+input.cell:focus{outline:0;border-color:var(--brand);background:var(--panel)}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
+
+/* ── KPI ── */
+.kpi{padding:16px 18px;cursor:pointer;transition:border-color .15s}
+.kpi:hover{border-color:var(--brand)}
+.kpi .l{font-size:13.5px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:30px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi .d{font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%}
+
+/* ── flow ── */
+.flow{display:flex;align-items:stretch;gap:0;margin-bottom:18px}
+.flow .st{flex:1;min-width:0;padding:12px 14px;background:var(--panel);border:1px solid var(--line);position:relative;cursor:pointer}
+.flow .st:first-child{border-radius:var(--radius) 0 0 var(--radius)}
+.flow .st:last-child{border-radius:0 var(--radius) var(--radius) 0}
+.flow .st + .st{border-left:0}
+.flow .st:hover{background:var(--panel-2)}
+.flow .st b{display:block;font-size:14px}
+.flow .st span{font-size:12.5px;color:var(--muted)}
+.flow .st .n{margin-top:6px;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ── timeline (detail) ── */
+.drawer{position:fixed;top:0;right:0;width:min(560px,100%);height:100vh;background:var(--panel);border-left:1px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .22s ease;z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .dh{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:10px}
+.drawer .db{padding:18px 20px;overflow:auto}
+.tl{list-style:none;margin:0 0 18px;padding:0}
+.tl li{display:grid;grid-template-columns:26px 1fr;gap:10px;padding-bottom:14px;position:relative}
+.tl li::before{content:"";position:absolute;left:12px;top:24px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl .c{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line-2);background:var(--panel)}
+.tl .done .c{background:var(--ok);border-color:var(--ok);color:#fff}
+.tl .doing .c{border-color:var(--brand);color:var(--brand)}
+.tl b{font-size:14.5px}
+.tl small{display:block;color:var(--muted);font-size:12.5px}
+.scrim{position:fixed;inset:0;background:rgba(10,15,25,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:15}
+.scrim.on{opacity:1;pointer-events:auto}
+
+/* ── modal ── */
+.modal{position:fixed;inset:0;display:none;place-items:center;z-index:30;background:rgba(10,15,25,.45);padding:20px}
+.modal.on{display:grid}
+.modal .box{background:var(--panel);border-radius:12px;max-width:820px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.doc{background:#fff;color:#111;margin:18px;border:1px solid #ddd;padding:30px 34px;font-size:13.5px}
+.doc h2{margin:0 0 2px;font-size:22px;letter-spacing:.04em}
+.doc table th{position:static;background:#f1f3f6;color:#333}
+.doc table th,.doc table td{border-bottom:1px solid #ddd;padding:6px 8px}
+.doc .hdr{display:flex;justify-content:space-between;gap:20px;margin:14px 0 16px}
+.doc .hdr div{font-size:13px;line-height:1.7}
+
+/* ── PO cards ── */
+.po{margin-bottom:14px}
+.po .card-h .meta{font-size:13px;color:var(--muted)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+
+/* ── QR ── */
+.scanbox{display:flex;gap:10px;align-items:center}
+.scanbox input{flex:1;font-size:18px;padding:12px 14px;border:2px solid var(--brand);border-radius:10px;background:var(--panel);font-family:ui-monospace,Consolas,monospace}
+.scanbox input:focus{outline:3px solid var(--brand-2)}
+.result{border-radius:10px;padding:16px 18px;margin-top:14px;border:1px solid var(--line)}
+.result.ok{background:var(--ok-bg);border-color:transparent}
+.result.bad{background:var(--bad-bg);border-color:transparent}
+.result h4{margin:0 0 6px;font-size:17px}
+.alloc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.alloc div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--panel);padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:all .2s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.note{font-size:13px;color:var(--text-2);background:var(--panel-2);border:1px dashed var(--line-2);border-radius:8px;padding:10px 12px}
+.formula{font-size:13px;color:var(--text-2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.formula code{background:var(--panel-2);border:1px solid var(--line);padding:1px 7px;border-radius:5px;font-size:12.5px}
+
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .nav{position:static;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav h6,.nav .foot,.brand span{display:none}
+  .brand{padding:0 8px 0 0}
+  .nav a{white-space:nowrap}
+  .top{padding:12px 16px;flex-wrap:wrap}
+  .search{width:100%}
+  .content{padding:16px}
+  .flow{flex-direction:column}
+  .flow .st + .st{border-left:1px solid var(--line);border-top:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="nav" id="nav">
+    <div class="brand"><div class="logo">DA</div><div><b>Dae-A ERP</b><span>구매자재 · 차세대 화면</span></div></div>
+    <h6>오늘</h6>
+    <a href="#home" data-v="home"><span class="step">⌂</span>업무 대시보드</a>
+    <h6>업무 순서</h6>
+    <a href="#so" data-v="so"><span class="step">1</span>Sales Order<span class="badge" id="b-so"></span></a>
+    <a href="#req" data-v="req"><span class="step">2</span>Request List<span class="badge" id="b-req"></span></a>
+    <a href="#po" data-v="po"><span class="step">3</span>발주 (P/O)<span class="badge" id="b-po"></span></a>
+    <a href="#qr" data-v="qr"><span class="step">4</span>QR 입고·출고</a>
+    <h6>기준 정보</h6>
+    <a href="#price" data-v="price"><span class="step">₩</span>전선 단가</a>
+    <div class="foot">프로토타입 · 샘플 데이터<br>기존 ERP 화면 대응:<br>sda020 · sda510 · mha010 · sia010</div>
+  </nav>
+  <main class="main">
+    <header class="top">
+      <div><h1 id="title">업무 대시보드</h1><div class="sub" id="subtitle"></div></div>
+      <span class="sample">샘플 데이터</span>
+      <div class="sp"></div>
+      <label class="search"><span class="muted">⌕</span><input id="q" placeholder="품명 · 품목코드 · PO번호 검색"><span class="kbd">/</span></label>
+      <button class="btn sm" id="theme" title="화면 밝기">◐</button>
+    </header>
+    <section class="content" id="view"></section>
+  </main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   샘플 데이터 — 2026년 12월 셋째 주 실제 업무 파일의 형식을 본떠 만든 값
+   ===================================================================== */
+const TODAY = new Date(2026, 11, 14);
+const MAKERS = {
+  YEONHO:{nm:"연호", en:"YEONHO", code:"3840", mail:"order@yeonho.example"},
+  KET:{nm:"KET (한국단자)", en:"KET", code:"2410", mail:"sales@ket.example"},
+  JST:{nm:"JST", en:"JST", code:"2620", mail:"kr-order@jst.example"},
+  KS:{nm:"경신전선", en:"KYUNG SHIN", code:"1150", mail:"wire@kyungshin.example"},
+  AMP:{nm:"AMP (김해반도)", en:"AMP", code:"2150", mail:"amp@gimhae.example"},
+  BY:{nm:"번영하이테크", en:"BUNYOUNG", code:"5440", mail:"po@bunyoung.example"},
+};
+// sea/air = 태국 Request (ETD 기준 필요량), hq = 본사 재고, wait = 메이커 대기(입고 예정), bal = 미납 잔량
+const ITEMS = [
+  {fac:"F2", cd:"M030-002690", nm:"25045TS", mk:"YEONHO", sea:170000, air:20000, hq:0, wait:210000, bal:1500000, price:1.9},
+  {fac:"F2", cd:"M030-000631", nm:"25045TP", mk:"YEONHO", sea:44000, air:11000, hq:0, wait:110000, bal:902000, price:2.1},
+  {fac:"F2", cd:"M020-006850", nm:"25045HP-03B GRN", mk:"YEONHO", sea:0, air:16000, hq:0, wait:1000, bal:16000, price:4.6},
+  {fac:"F2", cd:"M020-006862", nm:"25045HP-07A WHT", mk:"YEONHO", sea:12000, air:10000, hq:0, wait:24000, bal:111000, price:6.2},
+  {fac:"F2", cd:"M020-004110", nm:"SMH200-05HRT RED", mk:"YEONHO", sea:50000, air:14000, hq:0, wait:0, bal:64000, price:5.4},
+  {fac:"F2", cd:"M020-004108", nm:"SMH200-05H WHT", mk:"YEONHO", sea:18000, air:0, hq:0, wait:0, bal:18000, price:5.1},
+  {fac:"F2", cd:"M020-004103", nm:"SMH200-03HRT RED", mk:"YEONHO", sea:14000, air:0, hq:0, wait:0, bal:14000, price:4.2},
+  {fac:"F2", cd:"M020-007710", nm:"25086HS-H04", mk:"YEONHO", sea:10000, air:5000, hq:0, wait:0, bal:15000, price:7.3},
+  {fac:"F5", cd:"M020-004121", nm:"SMH200-08H", mk:"YEONHO", sea:5000, air:0, hq:0, wait:2000, bal:11000, price:6.8},
+  {fac:"F5", cd:"M030-008412", nm:"YT396B-RT", mk:"YEONHO", sea:40000, air:0, hq:10000, wait:0, bal:40000, price:1.4},
+  {fac:"F1", cd:"M030-009120", nm:"YST200-CRT", mk:"YEONHO", sea:0, air:0, hq:0, wait:0, bal:60000, price:1.2},
+  {fac:"F1", cd:"M030-005521", nm:"741084-3", mk:"KET", sea:300000, air:0, hq:120000, wait:0, bal:300000, price:8.8},
+  {fac:"F1", cd:"M030-005480", nm:"730526-3", mk:"KET", sea:75000, air:0, hq:80000, wait:0, bal:75000, price:17.5},
+  {fac:"F1", cd:"M020-005310", nm:"624161", mk:"KET", sea:30000, air:0, hq:5000, wait:0, bal:30000, price:49.4},
+  {fac:"F1", cd:"M030-003350", nm:"SYF-41T-P0.5A", mk:"JST", sea:72000, air:16000, hq:40000, wait:0, bal:88000, price:3.1},
+  {fac:"F1", cd:"M020-003730", nm:"PHR-08", mk:"JST", sea:3000, air:0, hq:0, wait:0, bal:3000, price:9.6},
+  {fac:"F1", cd:"M020-004760", nm:"XAP-04V-1", mk:"JST", sea:0, air:1000, hq:0, wait:0, bal:1000, price:12.4},
+  {fac:"F1", cd:"M010-006100", nm:"UL3271 #14 RED", mk:"KS", sea:915, air:915, hq:0, wait:0, bal:1830, wire:true, unit:"M"},
+  {fac:"F1", cd:"M010-006160", nm:"UL3271 #18 BLU", mk:"KS", sea:610, air:0, hq:305, wait:0, bal:610, wire:true, unit:"M"},
+  {fac:"F2", cd:"M020-000470", nm:"1743165-2 BLK", mk:"AMP", sea:15750, air:1050, hq:0, wait:16800, bal:16800, price:11.2},
+  {fac:"F2", cd:"M020-000331", nm:"172075-1", mk:"AMP", sea:13500, air:0, hq:0, wait:0, bal:15000, price:22.1},
+  {fac:"F2", cd:"M050-003813", nm:"VIT-300 #6 BLK", mk:"BY", sea:1000, air:1500, hq:0, wait:0, bal:2500, price:31.0},
+];
+ITEMS.forEach((it,i)=>{ it.id=i; it.unit=it.unit||"PCS"; it.sel=false; });
+
+const WIRE_PRICE = { // 전선 월 단가 (KRW/M) — 매월 초 자동 반영
+  "M010-006100":{"2026-10":0.4102,"2026-11":0.4187,"2026-12":0.4260,"2027-01":0.4311},
+  "M010-006160":{"2026-10":0.1981,"2026-11":0.2012,"2026-12":0.2055,"2027-01":0.2079},
+  "M010-006240":{"2026-10":0.1559,"2026-11":0.1588,"2026-12":0.1616,"2027-01":0.1633},
+};
+const WIRE_NM = {"M010-006100":"UL3271 #14 RED","M010-006160":"UL3271 #18 BLU","M010-006240":"UL3271 #20 GRY"};
+
+const SO = [
+  {no:"F5DTP261214-001", fac:"F5", dt:"2026-12-14", due:"2027-01-15", lines:14, amt:18420, st:"new", via:"태국 ERP"},
+  {no:"F2DTP261212-001", fac:"F2", dt:"2026-12-12", due:"2027-01-08", lines:22, amt:40210, st:"new", via:"태국 ERP"},
+  {no:"F1DTP261212-001", fac:"F1", dt:"2026-12-12", due:"2027-01-08", lines:9, amt:12980, st:"po", via:"태국 ERP"},
+  {no:"F5DTP261210-001", fac:"F5", dt:"2026-12-10", due:"2026-12-25", lines:31, amt:52700, st:"po", via:"태국 ERP"},
+  {no:"F5DTP261210-021", fac:"F5", dt:"2026-12-10", due:"2026-12-25", lines:6, amt:4310, st:"partial", via:"태국 ERP"},
+  {no:"F2DTP261210-006", fac:"F2", dt:"2026-12-10", due:"2026-12-21", lines:12, amt:9880, st:"partial", via:"엑셀 업로드"},
+  {no:"F2DTP261203-011", fac:"F2", dt:"2026-12-03", due:"2026-12-18", lines:18, amt:21440, st:"ship", via:"엑셀 업로드"},
+  {no:"F1DTP261201-01Z", fac:"F1", dt:"2026-12-01", due:"2026-12-11", lines:7, amt:6120, st:"late", via:"엑셀 업로드"},
+  {no:"F5DTP261203-008", fac:"F5", dt:"2026-12-03", due:"2027-01-08", lines:4, amt:2990, st:"cancel", via:"엑셀 업로드"},
+  {no:"F1DTP261118-015", fac:"F1", dt:"2026-11-18", due:"2026-12-25", lines:1, amt:50, st:"done", via:"엑셀 업로드"},
+];
+const SO_ST = {
+  new:["신규 접수","t-info"], po:["발주 완료","t-brand"], partial:["부분 입고","t-warn"],
+  ship:["출하 대기","t-ok"], late:["납기 경과","t-bad"], cancel:["취소 요청","t-bad"], done:["완료","t-gray"]
+};
+
+const CANCEL = [
+  {so:"F5DTP261203-008", seq:2, cd:"M020-006856", nm:"25045HP-05B WHT", qty:3000, mpo:"PO-0000048180", mseq:9, mbal:3000, mdue:"2027-01-08", inNew:false},
+  {so:"F5DTP261112-002", seq:18, cd:"M020-008099", nm:"SMH200-H05H3 RED", qty:9000, mpo:"PO-0000047989", mseq:22, mbal:9000, mdue:"2026-12-07", inNew:false},
+  {so:"F5DTP261112-002", seq:31, cd:"M020-008099", nm:"SMH200-H05H3 RED", qty:12000, mpo:"PO-0000047989", mseq:68, mbal:12000, mdue:"2026-12-21", inNew:false},
+  {so:"F5DTP261126-011", seq:106, cd:"M020-004188", nm:"SMH250-03L RED", qty:17000, mpo:"PO-0000048122", mseq:156, mbal:17000, mdue:"2027-02-05", inNew:false},
+  {so:"F2DTP261203-011", seq:7, cd:"M020-004110", nm:"SMH200-05HRT RED", qty:6000, mpo:"PO-0000048201", mseq:12, mbal:2000, mdue:"2026-12-18", inNew:true},
+];
+
+// QR 입고: 메이커 라벨 → 발주 라인 매칭 → 태국 공장별 출고 자동 할당
+const OPEN_PO = [
+  {po:"PO-0000048233", mk:"YEONHO", cd:"M020-006850", nm:"25045HP-03B GRN", qty:16000, rcv:0, alloc:[{fac:"F2", so:"F2DTP261210-006", qty:16000, etd:"AIR 12/18"}]},
+  {po:"PO-0000048233", mk:"YEONHO", cd:"M020-004110", nm:"SMH200-05HRT RED", qty:64000, rcv:0, alloc:[{fac:"F2", so:"F2DTP261203-011", qty:50000, etd:"SEA 12/18"},{fac:"F2", so:"F2DTP261212-001", qty:14000, etd:"AIR 12/18"}]},
+  {po:"KET-71234844", mk:"KET", cd:"M030-005521", nm:"741084-3", qty:300000, rcv:120000, alloc:[{fac:"F1", so:"F1DTP261212-001", qty:300000, etd:"SEA 12/18"}]},
+  {po:"PO-0000048240", mk:"JST", cd:"M030-003350", nm:"SYF-41T-P0.5A", qty:48000, rcv:0, alloc:[{fac:"F1", so:"F1DTP261212-001", qty:32000, etd:"SEA 12/25"},{fac:"F1", so:"F1DTP261201-01Z", qty:16000, etd:"AIR 12/18"}]},
+];
+const QR_SAMPLES = [
+  {label:"연호 25045HP-03B GRN 16,000", code:"DA|PO-0000048233|M020-006850|16000|L2612-A31"},
+  {label:"연호 SMH200-05HRT RED 30,000", code:"DA|PO-0000048233|M020-004110|30000|L2612-A32"},
+  {label:"KET 741084-3 180,000", code:"DA|KET-71234844|M030-005521|180000|K2612-0917"},
+  {label:"발주에 없는 품목", code:"DA|PO-0000048999|M020-009999|5000|L2612-X01"},
+];
+
+const state = { view:"home", fac:"ALL", so:"ALL", maker:"ALL", onlyNeed:true, drafts:{}, sent:[], scans:[], q:"", priceMonth:"2026-12", poDate:"2026-12-14" };
+
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
+const fmt = n => (n==null||n==="") ? "" : Number(n).toLocaleString("ko-KR", {maximumFractionDigits:4});
+const z = n => n ? `<span>${fmt(n)}</span>` : `<span class="zero">0</span>`;
+const fac = f => `<span class="fac ${f}">${f}</span>`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const days = d => Math.round((new Date(d) - TODAY)/86400000);
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2200); }
+const needOf = it => Math.max(0, (it.sea+it.air) - it.hq - it.wait);
+const matchQ = (...xs) => !state.q || xs.some(x => String(x).toLowerCase().includes(state.q.toLowerCase()));
+function wirePrice(cd, ymd){ const m=ymd.slice(0,7); const t=WIRE_PRICE[cd]; if(!t) return null; const ks=Object.keys(t).filter(k=>k<=m).sort(); return ks.length? {month:ks.at(-1), p:t[ks.at(-1)]} : null; }
+function priceOf(it){ if(it.wire){ const w=wirePrice(it.cd, state.poDate); return w? w.p : 0; } return it.price; }
+
+/* ============================== views ============================== */
+const VIEWS = {
+home:{ t:"업무 대시보드", s:"2026-12-14 (월) · 오늘 처리할 일부터 보여줍니다", r: () => {
+  const newSo = SO.filter(s=>s.st==="new").length;
+  const needItems = ITEMS.filter(i=>needOf(i)>0);
+  const late = SO.filter(s=>s.st==="late").length;
+  const cancel = CANCEL.length;
+  const wait = OPEN_PO.reduce((a,p)=>a+(p.qty-p.rcv),0);
+  const byMk = {}; needItems.forEach(i=>{ byMk[i.mk]=(byMk[i.mk]||0)+1; });
+  return `
+  <div class="flow">
+    ${[["so","① Sales Order","태국 ERP에서 자동 수신",newSo+"건"],["req","② Request List","Net Requirement 계산",needItems.length+"품목"],["po","③ 발주","업체별 발주서 · 메일",Object.keys(state.drafts).length+"건 대기"],["qr","④ QR 입고·출고","스캔 1회로 동시 처리",fmt(wait)]]
+      .map(([v,b,s,n])=>`<div class="st" data-go="${v}"><b>${b}</b><span>${s}</span><div class="n">${n}</div></div>`).join("")}
+  </div>
+  <div class="grid g4">
+    <div class="card kpi" data-go="so"><div class="l"><i class="dot" style="background:var(--info)"></i>신규 Sales Order</div><div class="v">${newSo}</div><div class="d">오늘·지난 주말 태국 등록분</div></div>
+    <div class="card kpi" data-go="req"><div class="l"><i class="dot" style="background:var(--bad)"></i>발주 필요 품목</div><div class="v">${needItems.length}</div><div class="d">재고·메이커 대기 반영 후 부족</div></div>
+    <div class="card kpi" data-go="so" data-st="late"><div class="l"><i class="dot" style="background:var(--warn)"></i>납기 경과 주문</div><div class="v">${late}</div><div class="d">출고 안 된 납기 지난 주문</div></div>
+    <div class="card kpi" data-go="po" data-tab="cancel"><div class="l"><i class="dot" style="background:var(--bad)"></i>취소 요청 검토</div><div class="v">${cancel}</div><div class="d">태국 취소 PO ↔ 메이커 발주 대조</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card">
+      <div class="card-h"><h3>이번 주 출하 (ETD)</h3><span class="muted" style="font-size:13px">태국 Request 기준</span></div>
+      <div class="tw" style="max-height:none"><table>
+        <thead><tr><th>ETD</th><th>구분</th><th>공장</th><th class="num">품목</th><th class="num">준비 완료</th><th>상태</th></tr></thead>
+        <tbody>
+          <tr><td>12/18 (금)</td><td>AIR</td><td>${fac("F1")} ${fac("F2")}</td><td class="num">38</td><td class="num">31</td><td><span class="tag t-warn">7품목 부족</span></td></tr>
+          <tr><td>12/18 (금)</td><td>SEA</td><td>${fac("F1")} ${fac("F2")}</td><td class="num">142</td><td class="num">142</td><td><span class="tag t-ok">준비 완료</span></td></tr>
+          <tr><td>12/18 (금)</td><td>SEA</td><td>${fac("F5")}</td><td class="num">64</td><td class="num">58</td><td><span class="tag t-warn">6품목 부족</span></td></tr>
+          <tr><td>12/25 (금)</td><td>SEA</td><td>${fac("F1")} ${fac("F2")}</td><td class="num">121</td><td class="num">77</td><td><span class="tag t-gray">진행 중</span></td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>업체별 발주 필요</h3></div>
+      <div class="card-b">
+        ${Object.entries(byMk).map(([m,n])=>{
+          const q = needItems.filter(i=>i.mk===m).reduce((a,i)=>a+needOf(i),0);
+          return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+            <b style="width:130px">${MAKERS[m].nm}</b><span class="muted">${n}품목</span>
+            <span class="num" style="margin-left:auto;font-weight:700">${fmt(q)}</span>
+            <button class="btn sm" data-go="req" data-mk="${m}">보기</button></div>`;}).join("")}
+        <p class="note" style="margin:14px 0 0">숫자는 Request List 화면에서 재고·대기 수량을 고치면 바로 다시 계산됩니다.</p>
+      </div>
+    </div>
+  </div>`; }},
+
+so:{ t:"Sales Order", s:"태국 공장이 ERP에 등록한 주문이 실시간으로 들어옵니다 (기존: 메일 수신 → sda020 엑셀 업로드)", r: () => {
+  const rows = SO.filter(s=>(state.fac==="ALL"||s.fac===state.fac)&&(state.so==="ALL"||s.st===state.so)&&matchQ(s.no));
+  return `
+  <div class="toolbar">
+    <div class="chips">${["ALL","F1","F2","F5"].map(f=>`<button class="chip ${state.fac===f?"on":""}" data-fac="${f}">${f==="ALL"?"전체 공장":f}</button>`).join("")}</div>
+    <div class="chips">${[["ALL","전체 상태"],...Object.entries(SO_ST).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="chip ${state.so===k?"on":""}" data-sost="${k}">${l}</button>`).join("")}</div>
+  </div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>PO 번호</th><th>공장</th><th>등록일</th><th>납기</th><th class="num">품목 수</th><th class="num">금액 (USD)</th><th>수신 경로</th><th>상태</th></tr></thead>
+    <tbody>${rows.map(s=>{ const d=days(s.due); const [l,c]=SO_ST[s.st];
+      return `<tr class="click" data-so="${s.no}"><td class="mono em">${s.no}</td><td>${fac(s.fac)}</td><td>${s.dt}</td>
+      <td>${s.due} <span class="${d<0?"need":"muted"}" style="font-size:12.5px">${d<0?`D+${-d}`:`D-${d}`}</span></td>
+      <td class="num">${s.lines}</td><td class="num">${fmt(s.amt)}</td><td>${s.via==="태국 ERP"?'<span class="tag t-brand">실시간 연동</span>':'<span class="muted">엑셀 업로드</span>'}</td>
+      <td><span class="tag ${c}">${l}</span></td></tr>`;}).join("") || `<tr><td colspan="8" class="empty">조건에 맞는 주문이 없습니다</td></tr>`}</tbody>
+  </table></div></div>`; }},
+
+req:{ t:"Request List · Net Requirement", s:"태국 필요 수량에서 본사 재고와 메이커 대기 수량을 빼서 발주 수량을 자동으로 계산합니다", r: () => {
+  const mks = ["ALL", ...new Set(ITEMS.map(i=>i.mk))];
+  const rows = ITEMS.filter(i=>(state.maker==="ALL"||i.mk===state.maker)&&(state.fac==="ALL"||i.fac===state.fac)&&(!state.onlyNeed||needOf(i)>0)&&matchQ(i.nm,i.cd));
+  const selN = ITEMS.filter(i=>i.sel&&needOf(i)>0).length;
+  const tot = rows.reduce((a,i)=>a+needOf(i),0);
+  return `
+  <div class="toolbar">
+    <div class="chips">${mks.map(m=>`<button class="chip ${state.maker===m?"on":""}" data-mk="${m}">${m==="ALL"?"전체 업체":MAKERS[m].nm}</button>`).join("")}</div>
+    <div class="chips">${["ALL","F1","F2","F5"].map(f=>`<button class="chip ${state.fac===f?"on":""}" data-fac="${f}">${f==="ALL"?"전체 공장":f}</button>`).join("")}</div>
+    <div class="sp"></div>
+    <label class="toggle"><input type="checkbox" id="onlyNeed" ${state.onlyNeed?"checked":""}> 발주 필요한 것만</label>
+    <button class="btn pri" id="mkPo" ${selN?"":"disabled"}>선택 ${selN}품목 발주서 만들기 →</button>
+  </div>
+  <div class="formula" style="margin-bottom:12px">계산식 <code>발주 필요 = (선박 + AIR) − 본사 재고 − 메이커 대기</code> <span class="muted">· 음수면 0 · 본사 재고·메이커 대기 칸은 바로 고칠 수 있습니다</span></div>
+  <div class="card"><div class="tw"><table>
+    <thead>
+      <tr><th rowspan="2"><input type="checkbox" id="selAll"></th><th rowspan="2">공장</th><th rowspan="2">업체</th><th rowspan="2">품목코드</th><th rowspan="2">품명</th>
+      <th colspan="3" class="grp">태국 필요 수량</th><th colspan="2" class="grp">확보 수량</th><th rowspan="2" class="num bl">발주 필요</th><th rowspan="2" class="num">미납 잔량</th><th rowspan="2" class="num">잔량 여유</th></tr>
+      <tr><th class="num bl">선박</th><th class="num">AIR</th><th class="num">합계</th><th class="num bl">본사 재고</th><th class="num">메이커 대기</th></tr>
+    </thead>
+    <tbody>${rows.map(i=>{ const n=needOf(i); const spare=i.bal-i.wait-n;
+      return `<tr class="${i.sel?"sel":""}"><td><input type="checkbox" data-sel="${i.id}" ${i.sel?"checked":""} ${n?"":"disabled"}></td>
+      <td>${fac(i.fac)}</td><td>${MAKERS[i.mk].nm}</td><td class="mono">${i.cd}</td><td class="em">${esc(i.nm)}</td>
+      <td class="num bl">${z(i.sea)}</td><td class="num">${z(i.air)}</td><td class="num em">${z(i.sea+i.air)}</td>
+      <td class="num bl"><input class="cell" data-edit="hq" data-id="${i.id}" value="${i.hq}"></td>
+      <td class="num"><input class="cell" data-edit="wait" data-id="${i.id}" value="${i.wait}"></td>
+      <td class="num bl ${n?"need":"zero"}">${fmt(n)}</td>
+      <td class="num">${fmt(i.bal)}</td>
+      <td class="num ${spare<0?"need":""}">${fmt(spare)}${spare<0?' <span class="tag t-bad">추가 PO 필요</span>':""}</td></tr>`;}).join("") || `<tr><td colspan="13" class="empty">발주가 필요한 품목이 없습니다</td></tr>`}</tbody>
+    <tfoot><tr><td colspan="10" style="text-align:right;font-weight:700">표시 품목 발주 필요 합계</td><td class="num need bl">${fmt(tot)}</td><td colspan="2"></td></tr></tfoot>
+  </table></div></div>
+  <p class="note" style="margin-top:12px">기존에는 <b>연호 최종발주_1214.xlsx</b>처럼 업체마다 엑셀로 선박·AIR·본사대기·연호대기를 맞춰 계산했습니다. 이 화면은 같은 계산을 ERP 데이터(수주 SCA020T, 재고 INV010T, 발주 미입고 MDA020T)로 자동 계산하는 모습입니다.</p>`; }},
+
+po:{ t:"발주 (Purchase Order)", s:"업체별로 자동 분류된 발주서를 확인하고 한 번에 보냅니다", r: () => {
+  const tab = state.poTab || "draft";
+  const tabs = `<div class="chips" style="margin-bottom:14px">
+    <button class="chip ${tab==="draft"?"on":""}" data-potab="draft">발송 대기 ${Object.keys(state.drafts).length}</button>
+    <button class="chip ${tab==="sent"?"on":""}" data-potab="sent">발송 이력 ${state.sent.length}</button>
+    <button class="chip ${tab==="cancel"?"on":""}" data-potab="cancel">취소 요청 검토 ${CANCEL.length}</button></div>`;
+  if(tab==="sent") return tabs + (state.sent.length ? `<div class="card"><div class="tw"><table><thead><tr><th>발주번호</th><th>업체</th><th>받는 곳</th><th class="num">품목</th><th class="num">수량</th><th class="num">금액 (KRW)</th><th>발송 시각</th><th>상태</th></tr></thead><tbody>
+    ${state.sent.map(s=>`<tr><td class="mono em">${s.no}</td><td>${MAKERS[s.mk].nm}</td><td class="mono">${MAKERS[s.mk].mail}</td><td class="num">${s.lines.length}</td><td class="num">${fmt(s.qty)}</td><td class="num">${fmt(Math.round(s.amt))}</td><td>${s.at}</td><td><span class="tag t-ok">메일 발송 · 이력 저장</span></td></tr>`).join("")}
+    </tbody></table></div></div>` : `<div class="card empty">아직 보낸 발주서가 없습니다</div>`);
+  if(tab==="cancel") return tabs + `
+    <div class="card"><div class="card-h"><h3>태국 취소 PO ↔ 메이커 발주 자동 대조</h3><span class="muted" style="font-size:13px">기존: 연호_취소검토_1214.xlsx 수작업</span></div>
+    <div class="tw"><table><thead><tr><th>태국 PO</th><th class="num">순번</th><th>품명</th><th class="num">취소 수량</th><th>메이커 발주</th><th class="num">메이커 미납</th><th>메이커 납기</th><th>이번 주 발주 포함</th><th>판정</th></tr></thead><tbody>
+    ${CANCEL.map(c=>{ const passed=days(c.mdue)<0; let j,cl;
+      if(c.inNew){ j="이번 발주에서 차감"; cl="t-warn"; } else if(c.mbal>=c.qty){ j="취소 가능"; cl="t-ok"; } else { j="부분 취소"; cl="t-warn"; }
+      return `<tr><td class="mono">${c.so}</td><td class="num">${c.seq}</td><td class="em">${esc(c.nm)}</td><td class="num">${fmt(c.qty)}</td><td class="mono">${c.mpo} #${c.mseq}</td><td class="num">${fmt(c.mbal)}</td>
+      <td>${c.mdue} ${passed?'<span class="tag t-bad">납기 경과</span>':""}</td><td>${c.inNew?'<span class="tag t-warn">포함</span>':'<span class="muted">없음</span>'}</td><td><span class="tag ${cl}">${j}</span></td></tr>`;}).join("")}
+    </tbody></table></div>
+    <div class="card-b" style="display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--line)"><button class="btn" data-act="cxl-xls">검토표 엑셀</button><button class="btn pri" data-act="cxl-mail">취소 가능 건 업체에 메일</button></div></div>`;
+  const ds = Object.values(state.drafts);
+  if(!ds.length) return tabs + `<div class="card empty">발송 대기 중인 발주서가 없습니다.<br><br><button class="btn pri" data-go="req">Request List에서 품목 선택하기</button></div>`;
+  return tabs + `<div class="toolbar"><span class="muted">${ds.length}개 업체 · 발주일 ${state.poDate} (전선 단가는 발주일이 속한 월 기준 자동 적용)</span><div class="sp"></div><button class="btn pri" data-act="sendAll">전체 발송 (${ds.length}건)</button></div>` +
+  ds.map(d=>{ const amt=d.lines.reduce((a,l)=>a+l.qty*l.price,0); const q=d.lines.reduce((a,l)=>a+l.qty,0);
+    return `<div class="card po"><div class="card-h"><h3>${MAKERS[d.mk].nm}</h3><span class="meta mono">${d.no} · ${MAKERS[d.mk].mail}</span><div style="flex:1"></div>
+    <button class="btn sm" data-prev="${d.mk}">발주서 미리보기</button><button class="btn sm" data-del="${d.mk}">삭제</button><button class="btn sm pri" data-send="${d.mk}">발송</button></div>
+    <div class="tw" style="max-height:none"><table><thead><tr><th>공장</th><th>품목코드</th><th>품명</th><th class="num">수량</th><th>단위</th><th class="num">단가</th><th class="num">금액</th><th>납기 요청</th></tr></thead><tbody>
+    ${d.lines.map(l=>`<tr><td>${fac(l.fac)}</td><td class="mono">${l.cd}</td><td class="em">${esc(l.nm)}</td><td class="num">${fmt(l.qty)}</td><td>${l.unit}</td><td class="num">${fmt(l.price)}${l.wire?' <span class="tag t-info">월단가</span>':""}</td><td class="num">${fmt(Math.round(l.qty*l.price))}</td><td>${l.due}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td colspan="3" style="text-align:right;font-weight:700">합계</td><td class="num em">${fmt(q)}</td><td></td><td></td><td class="num em">${fmt(Math.round(amt))}</td><td></td></tr></tfoot></table></div></div>`;}).join(""); }},
+
+qr:{ t:"QR 입고·출고", s:"메이커 라벨 QR을 스캔하면 발주와 자동으로 맞춰 입고하고, 태국 공장별 출고 물량까지 바로 배정합니다", r: () => `
+  <div class="grid g2">
+    <div>
+      <div class="card"><div class="card-b">
+        <div class="scanbox"><input id="scan" placeholder="QR 스캔 (또는 아래 예시 클릭)" autocomplete="off"><button class="btn pri" id="scanBtn">처리</button></div>
+        <div class="chips" style="margin-top:10px">${QR_SAMPLES.map(s=>`<button class="chip" data-qr="${s.code}">${s.label}</button>`).join("")}</div>
+        <div id="scanResult"></div>
+      </div></div>
+      <div class="card" style="margin-top:16px"><div class="card-h"><h3>오늘 스캔 이력</h3><span class="muted" style="font-size:13px">ERP 입고(MJA010T)·출고 동시 저장</span></div>
+        <div class="tw" style="max-height:none"><table><thead><tr><th>시각</th><th>품명</th><th class="num">수량</th><th>LOT</th><th>결과</th></tr></thead><tbody>
+        ${state.scans.length? state.scans.map(s=>`<tr><td>${s.at}</td><td class="em">${esc(s.nm)}</td><td class="num">${fmt(s.qty)}</td><td class="mono">${s.lot}</td><td><span class="tag ${s.ok?"t-ok":"t-bad"}">${s.msg}</span></td></tr>`).join("") : `<tr><td colspan="5" class="empty">아직 스캔한 라벨이 없습니다</td></tr>`}
+        </tbody></table></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h3>입고 대기 발주</h3></div><div class="card-b">
+      ${OPEN_PO.map(p=>{ const pct=Math.min(100,Math.round(p.rcv/p.qty*100));
+        return `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+          <div style="display:flex;gap:8px;align-items:baseline"><b>${esc(p.nm)}</b><span class="muted" style="font-size:12.5px">${MAKERS[p.mk].nm} · ${p.po}</span><span class="num" style="margin-left:auto">${fmt(p.rcv)} / ${fmt(p.qty)}</span></div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="muted" style="font-size:12.5px;margin-top:4px">출고 배정: ${p.alloc.map(a=>`${a.fac} ${fmt(a.qty)} (${a.etd})`).join(" · ")}</div></div>`;}).join("")}
+    </div></div>
+  </div>` },
+
+price:{ t:"전선 단가", s:"매월 초 전선 기준 단가를 반영하고, 발주일이 속한 달의 단가를 자동으로 적용합니다", r: () => {
+  const months = ["2026-10","2026-11","2026-12","2027-01"];
+  return `
+  <div class="toolbar"><span>발주일</span><input type="date" id="poDate" value="${state.poDate}" class="btn"><span class="muted">→ 적용 단가 월: <b>${state.poDate.slice(0,7)}</b></span></div>
+  <div class="card"><div class="tw" style="max-height:none"><table>
+    <thead><tr><th>품목코드</th><th>품명</th>${months.map(m=>`<th class="num ${m===state.poDate.slice(0,7)?"":""}">${m}</th>`).join("")}<th class="num">전월 대비</th></tr></thead>
+    <tbody>${Object.entries(WIRE_PRICE).map(([cd,t])=>{ const cur=wirePrice(cd,state.poDate); const prevK=months[months.indexOf(cur?.month)-1]; const ch = cur&&prevK? (cur.p/t[prevK]-1)*100 : null;
+      return `<tr><td class="mono">${cd}</td><td class="em">${WIRE_NM[cd]}</td>${months.map(m=>`<td class="num" style="${cur&&m===cur.month?"background:var(--brand-2);font-weight:700;color:var(--brand)":""}">${t[m].toFixed(4)}</td>`).join("")}
+      <td class="num">${ch==null?"":`<span class="${ch>0?"need":""}">${ch>0?"▲":"▼"} ${Math.abs(ch).toFixed(1)}%</span>`}</td></tr>`;}).join("")}</tbody>
+  </table></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <p class="note" style="margin:0">구버전 단가를 손으로 넣는 실수를 막습니다. 발주서를 만들 때 위에서 강조된 월의 단가가 자동으로 들어갑니다. 1년이 지난 단가 이력은 보관용으로 정리해 DB 부담을 줄입니다.</p>
+    <p class="note" style="margin:0">기존 ERP에서는 구매단가(MAA010T)를 적용일(APPLY_DT) 기준으로 가장 최근 값을 찾아 씁니다. 이 화면은 그 구조를 그대로 쓰고, 매월 1일 자동 등록만 더한 형태입니다.</p>
+  </div>`; }},
+};
+
+/* ============================== render / events ============================== */
+function render(){
+  const v = VIEWS[state.view] || VIEWS.home;
+  $("#title").textContent = v.t; $("#subtitle").textContent = v.s;
+  $("#view").innerHTML = v.r();
+  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on", a.dataset.v===state.view));
+  $("#b-so").textContent = SO.filter(s=>s.st==="new").length || "";
+  $("#b-req").textContent = ITEMS.filter(i=>needOf(i)>0).length || "";
+  $("#b-po").textContent = Object.keys(state.drafts).length || "";
+  ["b-so","b-req","b-po"].forEach(id=>{ const e=document.getElementById(id); e.style.display=e.textContent?"":"none"; });
+  if(state.view==="qr") setTimeout(()=>$("#scan")?.focus(),0);
+}
+function go(v, opt={}){
+  Object.assign(state, opt);
+  if(location.hash.slice(1)!==v) location.hash=v; else { state.view=v; render(); }
+}
+window.addEventListener("hashchange", ()=>{ state.view = location.hash.slice(1)||"home"; render(); closeDrawer(); });
+
+function openSO(no){
+  const s = SO.find(x=>x.no===no); const [l,c]=SO_ST[s.st];
+  const steps = [
+    ["태국 ERP 등록", `${s.dt} · ${s.fac} 공장`, true],
+    ["한국 ERP 수주 반영", s.via==="태국 ERP"?"자동 · 즉시":"엑셀 업로드 (수작업)", true],
+    ["Net Requirement 계산", `${s.lines}품목 중 ${Math.ceil(s.lines*0.4)}품목 발주 필요`, s.st!=="new"],
+    ["업체별 발주 발송", "연호 · KET · JST", ["po","partial","ship","late","done"].includes(s.st)],
+    ["QR 입고 · 출고 배정", s.st==="partial"?"일부 입고":"", ["ship","done"].includes(s.st)],
+    ["선적 (ETD)", s.due, s.st==="done"],
+  ];
+  const cur = steps.findIndex(x=>!x[2]);
+  const lines = ITEMS.filter(i=>i.fac===s.fac).slice(0,6);
+  $("#drawer").innerHTML = `
+    <div class="dh"><div><div class="mono" style="font-size:18px;font-weight:700">${s.no}</div><div style="margin-top:4px">${fac(s.fac)} <span class="tag ${c}">${l}</span> <span class="muted" style="font-size:13px">납기 ${s.due}</span></div></div>
+    <div style="flex:1"></div><button class="btn sm" id="dclose">닫기 ✕</button></div>
+    <div class="db">
+      <h4 style="margin:0 0 12px">진행 단계</h4>
+      <ul class="tl">${steps.map((x,i)=>`<li class="${x[2]?"done":(i===cur?"doing":"")}"><span class="c">${x[2]?"✓":i+1}</span><div><b>${x[0]}</b><small>${x[1]||"&nbsp;"}</small></div></li>`).join("")}</ul>
+      <h4 style="margin:0 0 8px">품목 (일부)</h4>
+      <table><thead><tr><th>품명</th><th>업체</th><th class="num">필요</th><th class="num">발주 필요</th></tr></thead><tbody>
+      ${lines.map(i=>`<tr><td class="em">${esc(i.nm)}</td><td>${MAKERS[i.mk].nm}</td><td class="num">${fmt(i.sea+i.air)}</td><td class="num ${needOf(i)?"need":"zero"}">${fmt(needOf(i))}</td></tr>`).join("")}
+      </tbody></table>
+      <div style="display:flex;gap:8px;margin-top:16px"><button class="btn pri" data-go="req" data-facgo="${s.fac}">이 공장 Request List 보기</button></div>
+    </div>`;
+  $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  $("#dclose").onclick = closeDrawer;
+}
+function closeDrawer(){ $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true"); $("#scrim").classList.remove("on"); }
+$("#scrim").onclick = closeDrawer;
+
+function makeDrafts(){
+  const sel = ITEMS.filter(i=>i.sel&&needOf(i)>0);
+  let seq = 51 + Object.keys(state.drafts).length + state.sent.length;
+  sel.forEach(i=>{
+    if(!state.drafts[i.mk]) state.drafts[i.mk] = {mk:i.mk, no:`P2612-${String(seq++).padStart(4,"0")}`, lines:[]};
+    const d = state.drafts[i.mk];
+    const ex = d.lines.find(l=>l.cd===i.cd && l.fac===i.fac);
+    const line = {fac:i.fac, cd:i.cd, nm:i.nm, qty:needOf(i), unit:i.unit, price:priceOf(i), wire:!!i.wire, due:i.air? "2026-12-17 (AIR)":"2026-12-22 (SEA)"};
+    if(ex) Object.assign(ex, line); else d.lines.push(line);
+    i.sel=false;
+  });
+  toast(`${sel.length}품목 → ${new Set(sel.map(i=>i.mk)).size}개 업체 발주서로 자동 분류했습니다`);
+  state.poTab="draft"; go("po");
+}
+function send(mk){
+  const d = state.drafts[mk]; if(!d) return;
+  const now = new Date(); const at = `${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}`;
+  state.sent.unshift({...d, at:`2026-12-14 ${at}`, qty:d.lines.reduce((a,l)=>a+l.qty,0), amt:d.lines.reduce((a,l)=>a+l.qty*l.price,0)});
+  delete state.drafts[mk];
+}
+function preview(mk){
+  const d = state.drafts[mk]; const m = MAKERS[mk];
+  const amt = d.lines.reduce((a,l)=>a+l.qty*l.price,0);
+  $("#modalBox").innerHTML = `
+    <div class="card-h"><h3>발주서 미리보기</h3><div style="flex:1"></div><button class="btn sm" data-act="pdf">PDF</button><button class="btn sm" data-act="xls">Excel</button><button class="btn sm" id="mclose">닫기 ✕</button></div>
+    <div class="doc">
+      <h2>발 주 서</h2><div style="color:#666">PURCHASE ORDER · ${d.no}</div>
+      <div class="hdr"><div><b>수신</b> ${m.nm} 귀중<br>${m.mail}<br>업체코드 ${m.code}</div>
+      <div style="text-align:right"><b>대아홀딩스 주식회사</b><br>구매자재팀<br>발주일 ${state.poDate}</div></div>
+      <table><thead><tr><th>No</th><th>FAC</th><th>품목코드</th><th>품명</th><th style="text-align:right">수량</th><th>단위</th><th style="text-align:right">단가</th><th style="text-align:right">금액</th><th>납기</th></tr></thead>
+      <tbody>${d.lines.map((l,i)=>`<tr><td>${i+1}</td><td>${l.fac}</td><td>${l.cd}</td><td>${esc(l.nm)} (${m.en})</td><td style="text-align:right">${fmt(l.qty)}</td><td>${l.unit}</td><td style="text-align:right">${fmt(l.price)}</td><td style="text-align:right">${fmt(Math.round(l.qty*l.price))}</td><td>${l.due}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td colspan="7" style="text-align:right;font-weight:700">합계 (KRW, VAT 별도)</td><td style="text-align:right;font-weight:700">${fmt(Math.round(amt))}</td><td></td></tr></tfoot></table>
+      <p style="margin-top:18px;color:#555;font-size:12.5px">· 납품 시 품목별 QR 라벨(발주번호|품목코드|수량|LOT)을 부착해 주십시오.<br>· 납기 변경 시 회신 부탁드립니다.</p>
+    </div>`;
+  $("#modal").classList.add("on"); $("#mclose").onclick=()=>$("#modal").classList.remove("on");
+}
+$("#modal").addEventListener("click", e=>{ if(e.target.id==="modal") $("#modal").classList.remove("on"); });
+
+function scan(code){
+  code = code.trim(); if(!code) return;
+  const [pfx, po, cd, qtyS, lot] = code.split("|"); const qty = Number(qtyS);
+  const now = new Date(); const at = `${now.getHours().toString().padStart(2,"0")}:${now.getMinutes().toString().padStart(2,"0")}:${now.getSeconds().toString().padStart(2,"0")}`;
+  const p = OPEN_PO.find(x=>x.po===po && x.cd===cd);
+  let html;
+  if(pfx!=="DA" || !p || !qty){
+    state.scans.unshift({at, nm: cd||code, qty: qty||0, lot: lot||"-", ok:false, msg:"발주 없음 · 보류"});
+    html = `<div class="result bad"><h4>✕ 발주와 맞는 항목이 없습니다</h4><div>발주번호 <span class="mono">${esc(po||"?")}</span> · 품목 <span class="mono">${esc(cd||"?")}</span></div>
+      <div class="muted" style="margin-top:6px">입고하지 않고 '확인 필요'로 보류했습니다. 납품서와 발주를 확인해 주세요.</div></div>`;
+  } else {
+    const remain = p.qty - p.rcv; const over = qty > remain; const take = Math.min(qty, remain);
+    p.rcv += take;
+    let left = take; const alloc = [];
+    p.alloc.forEach(a=>{ a.done=a.done||0; const t=Math.min(left, a.qty-a.done); if(t>0){ a.done+=t; left-=t; alloc.push({...a, t}); } });
+    state.scans.unshift({at, nm:p.nm, qty:take, lot, ok:!over, msg: over? `초과 ${fmt(qty-remain)} 보류` : "입고·출고 배정 완료"});
+    html = `<div class="result ${over?"bad":"ok"}"><h4>${over?"△ 일부만 입고 (발주 초과)":"✓ 입고 완료 · 출고 배정 완료"}</h4>
+      <div><b>${esc(p.nm)}</b> <span class="muted">${MAKERS[p.mk].nm} · ${p.po} · LOT ${esc(lot)}</span></div>
+      <div style="margin-top:4px">입고 <b>${fmt(take)}</b> ${over?`<span class="need">· 초과 ${fmt(qty-remain)} 보류</span>`:""} · 누적 ${fmt(p.rcv)} / ${fmt(p.qty)}</div>
+      <div class="alloc">${alloc.map(a=>`<div>${fac(a.fac)} <span class="mono">${a.so}</span><br><b>${fmt(a.t)}</b> → ${a.etd}</div>`).join("") || '<div>배정할 출고가 없습니다 (재고로 보관)</div>'}</div></div>`;
+  }
+  render();
+  $("#scanResult").innerHTML = html;
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-go],[data-fac],[data-sost],[data-mk],[data-so],[data-potab],[data-prev],[data-send],[data-del],[data-act],[data-qr],#mkPo,#scanBtn,#theme");
+  if(!t) return;
+  if(t.id==="theme"){ const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark?"light":"dark"; try{localStorage.setItem("erp-theme", r.dataset.theme);}catch(_){} return; }
+  if(t.dataset.go){ const opt={}; if(t.dataset.mk) opt.maker=t.dataset.mk; if(t.dataset.st) opt.so=t.dataset.st; if(t.dataset.tab) opt.poTab=t.dataset.tab; if(t.dataset.facgo) opt.fac=t.dataset.facgo; closeDrawer(); go(t.dataset.go, opt); return; }
+  if(t.dataset.fac){ state.fac=t.dataset.fac; render(); return; }
+  if(t.dataset.sost){ state.so=t.dataset.sost; render(); return; }
+  if(t.dataset.mk){ state.maker=t.dataset.mk; render(); return; }
+  if(t.dataset.so){ openSO(t.dataset.so); return; }
+  if(t.dataset.potab){ state.poTab=t.dataset.potab; render(); return; }
+  if(t.dataset.prev){ preview(t.dataset.prev); return; }
+  if(t.dataset.send){ const nm=MAKERS[t.dataset.send].nm; send(t.dataset.send); toast(`${nm} 발주서를 메일로 보냈습니다 (시뮬레이션)`); render(); return; }
+  if(t.dataset.del){ delete state.drafts[t.dataset.del]; render(); return; }
+  if(t.dataset.qr){ $("#scan").value=t.dataset.qr; scan(t.dataset.qr); return; }
+  if(t.id==="mkPo"){ makeDrafts(); return; }
+  if(t.id==="scanBtn"){ scan($("#scan").value); return; }
+  const act=t.dataset.act;
+  if(act==="sendAll"){ const n=Object.keys(state.drafts).length; Object.keys(state.drafts).forEach(send); toast(`${n}개 업체에 발주서를 보냈습니다 (시뮬레이션)`); state.poTab="sent"; render(); return; }
+  if(act) toast("프로토타입이라 실제 파일·메일은 만들지 않습니다");
+});
+document.addEventListener("change", e=>{
+  const t=e.target;
+  if(t.dataset.sel){ ITEMS[+t.dataset.sel].sel=t.checked; render(); return; }
+  if(t.id==="selAll"){ ITEMS.forEach(i=>{ if((state.maker==="ALL"||i.mk===state.maker)&&(state.fac==="ALL"||i.fac===state.fac)&&needOf(i)>0) i.sel=t.checked; }); render(); return; }
+  if(t.id==="onlyNeed"){ state.onlyNeed=t.checked; render(); return; }
+  if(t.dataset.edit){ const v=Number(String(t.value).replace(/[^\d]/g,""))||0; ITEMS[+t.dataset.id][t.dataset.edit]=v; render(); toast("발주 필요 수량을 다시 계산했습니다"); return; }
+  if(t.id==="poDate"){ state.poDate=t.value||state.poDate; Object.values(state.drafts).forEach(d=>d.lines.forEach(l=>{ if(l.wire){ const w=wirePrice(l.cd,state.poDate); if(w) l.price=w.p; } })); render(); return; }
+});
+document.addEventListener("keydown", e=>{
+  if(e.target.id==="scan" && e.key==="Enter"){ scan(e.target.value); e.target.value=""; return; }
+  if(e.target.classList?.contains("cell") && e.key==="Enter"){ e.target.blur(); return; }
+  if(e.key==="/" && !["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){ e.preventDefault(); $("#q").focus(); }
+  if(e.key==="Escape"){ closeDrawer(); $("#modal").classList.remove("on"); }
+});
+$("#q").addEventListener("input", e=>{ state.q=e.target.value; if(state.view==="home"||state.view==="qr"||state.view==="price"){ return; } render(); $("#q").focus(); });
+$("#q").addEventListener("keydown", e=>{ if(e.key==="Enter" && (state.view==="home"||state.view==="price"||state.view==="qr")){ go("req"); } });
+
+try{ const th=localStorage.getItem("erp-theme"); if(th) document.documentElement.dataset.theme=th; }catch(_){}
+state.view = location.hash.slice(1) || "home";
+render();
+</script>
+</body>
+</html>
