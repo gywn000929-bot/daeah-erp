@@ -15,7 +15,7 @@
   --info:#5b4bb7; --info-bg:#efecfb;
   --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
   --radius:10px;
-  --nav-w:232px;
+  --nav-w:256px;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -59,7 +59,30 @@ button,input,select{font:inherit;color:inherit}
 
 /* ── main ── */
 .main{min-width:0}
-.top{display:flex;align-items:center;gap:12px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;padding:12px 28px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.modtabs{display:flex;gap:2px;padding:0 20px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:6}
+.modtabs button{border:0;background:none;padding:11px 14px 9px;font-size:14.5px;font-weight:500;color:var(--text-2);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.modtabs button:hover{color:var(--text)}
+.modtabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:700}
+.modtabs button.off{color:var(--muted);opacity:.55;cursor:default}
+.modtabs .sep{width:1px;background:var(--line);margin:9px 6px}
+.crumb{font-size:12.5px;color:var(--muted);margin-bottom:1px}
+.crumb b{color:var(--text-2);font-weight:500}
+.navq{width:100%;border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:7px 10px;margin:4px 0 8px;outline:0}
+.navq:focus{border-color:var(--brand)}
+.grp-h{display:flex;align-items:center;gap:6px;width:100%;border:0;background:none;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;text-align:left}
+.grp-h:hover{background:var(--panel-2)}
+.grp-h .cnt{font-size:11.5px;color:var(--muted);font-weight:500}
+.grp-h .car{margin-left:auto;color:var(--muted);transition:transform .15s;font-size:11px}
+.grp.open .grp-h .car{transform:rotate(90deg)}
+.grp-b{display:none;padding:0 0 6px 8px;border-left:1px solid var(--line);margin-left:16px}
+.grp.open .grp-b{display:block}
+.nav .grp-b a,.nav a.leaf{padding:6px 10px;font-size:13.5px;gap:6px}
+.nav .num{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:30px}
+.new{font-size:10.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:99px;padding:0 6px;margin-left:auto;white-space:nowrap}
+.kv{width:auto}
+.kv th{position:static;background:none;width:120px;color:var(--muted);font-weight:500}
+.kv th,.kv td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
 .top h1{font-size:19px;margin:0}
 .top .sub{color:var(--muted);font-size:13.5px}
 .top .sp{flex:1}
@@ -77,7 +100,7 @@ button,input,select{font:inherit;color:inherit}
 .grid{display:grid;gap:16px}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-.btn{border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn{white-space:nowrap;border:1px solid var(--line-2);background:var(--panel);border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:6px}
 .btn:hover{background:var(--panel-2)}
 .btn.pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .btn.pri:hover{filter:brightness(1.06)}
@@ -191,10 +214,9 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
 @media (max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:1fr}}
 @media (max-width:820px){
   .app{grid-template-columns:1fr}
-  .nav{position:static;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 16px;border-right:0;border-bottom:1px solid var(--line)}
-  .nav h6,.nav .foot,.brand span{display:none}
-  .brand{padding:0 8px 0 0}
-  .nav a{white-space:nowrap}
+  .nav{position:static;height:auto;max-height:42vh;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}
+  .nav .foot,.brand span{display:none}
+  .brand{padding:0 8px 8px}
   .top{padding:12px 16px;flex-wrap:wrap}
   .search{width:100%}
   .content{padding:16px}
@@ -206,21 +228,13 @@ input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand)}
 <body>
 <div class="app">
   <nav class="nav" id="nav">
-    <div class="brand"><div class="logo">DA</div><div><b>Dae-A ERP</b><span>구매자재 · 차세대 화면</span></div></div>
-    <h6>오늘</h6>
-    <a href="#home" data-v="home"><span class="step">⌂</span>업무 대시보드</a>
-    <h6>업무 순서</h6>
-    <a href="#so" data-v="so"><span class="step">1</span>Sales Order<span class="badge" id="b-so"></span></a>
-    <a href="#req" data-v="req"><span class="step">2</span>Request List<span class="badge" id="b-req"></span></a>
-    <a href="#po" data-v="po"><span class="step">3</span>발주 (P/O)<span class="badge" id="b-po"></span></a>
-    <a href="#qr" data-v="qr"><span class="step">4</span>QR 입고·출고</a>
-    <h6>기준 정보</h6>
-    <a href="#price" data-v="price"><span class="step">₩</span>전선 단가</a>
-    <div class="foot">프로토타입 · 샘플 데이터<br>기존 ERP 화면 대응:<br>sda020 · sda510 · mha010 · sia010</div>
+    <div class="brand"><div class="logo">DA</div><div><b>Dae-A ERP</b><span>wowERP 차세대 화면</span></div></div>
+    <div id="navBody"></div>
   </nav>
   <main class="main">
+    <div class="modtabs" id="modtabs"></div>
     <header class="top">
-      <div><h1 id="title">업무 대시보드</h1><div class="sub" id="subtitle"></div></div>
+      <div><div class="crumb" id="crumb"></div><h1 id="title">업무 대시보드</h1><div class="sub" id="subtitle"></div></div>
       <span class="sample">샘플 데이터</span>
       <div class="sp"></div>
       <label class="search"><span class="muted">⌕</span><input id="q" placeholder="품명 · 품목코드 · PO번호 검색"><span class="kbd">/</span></label>
@@ -321,7 +335,50 @@ const QR_SAMPLES = [
   {label:"발주에 없는 품목", code:"DA|PO-0000048999|M020-009999|5000|L2612-X01"},
 ];
 
-const state = { view:"home", fac:"ALL", so:"ALL", maker:"ALL", onlyNeed:true, drafts:{}, sent:[], scans:[], q:"", priceMonth:"2026-12", poDate:"2026-12-14" };
+const MENU = [["5.1", "기초자료관리", "영업관리 기초자료관리 메뉴 화면입니다."], ["5.1.1", "제품단가관리", "품목 코드별로 단가 정보를 관리합니다."], ["5.1.2", "거래처품목관리", "거래처에서 사용하는 품목정보를 관리합니다."], ["5.1.3", "제품단가현황조회및출력", "제품의 단가 정보를 조회 및 출력합니다."], ["5.1.4", "경비코드관리", "수출시 발생하는 각종 경비에 대한 코드를 관리합니다."], ["5.2", "판매계획관리", "영업의 판매계획의 메뉴 화면입니다."], ["5.2.1", "판매계획관리(품목)", "품목별 판매계획을 관리합니다."], ["5.2.2", "판매계획대실적조회", "품목코드별로 월별 판매계획 대 실적을 조회합니다."], ["5.2.3", "판매계획현황출력", "판매계획 현황을 출력합니다."], ["5.2.4", "판매계획대실적현황출력", "품목코드별로 월별 판매계획 대 실적현황을 출력합니다."], ["5.3", "견적관리", "견적관리 메뉴 화면입니다."], ["5.3.1", "견적관리", "제품의 견적서 내역을 관리합니다."], ["5.3.2", "견적서출력", "견적 내역을 출력합니다."], ["5.3.3", "견적-단가적용", "견적서 내역을 제품단가 정보로 적용합니다."], ["5.4", "수주관리", "영업 수주관리 메뉴 화면입니다."], ["5.4.1", "수주관리(내수)", "수주번호별로 수주내역 (내수) 을 관리합니다."], ["5.4.2", "수주관리(수출)", "수주번호별로 수주내역 (수출) 을 관리합니다."], ["5.4.3", "수주현황조회", "수주번호별로 수주현황을 조회합니다."], ["5.4.4", "수주상세현황조회", "수주번호별로 수주상세 내역 현황을 조회합니다."], ["5.4.5", "미납현황조회", "품목코드별로 수주의 미납현황을 조회합니다."], ["5.4.6", "수주진행현황조회", "수주번호별 수주진행 현황을 조회합니다."], ["5.4.7", "수주현황조회및출력", "수주현황을 조회 및 출력합니다."], ["5.4.8", "수주현황출력", "수주현황을 출력합니다."], ["5.4.9", "미납현황출력", "수주 미납현황을 출력합니다."], ["5.5", "L/C관리", "L/C 관리 메뉴 화면입니다."], ["5.5.1", "L/C정보관리", "L/C(Letter of Credit) 번호별로 L/C 정보를 관리합니다."], ["5.5.2", "L/C AMEND관리", "L/C 자료에 대하여 L/C AMEND 및 AMEND 내역을 관리합니다."], ["5.5.3", "L/C현황조회및출력", "L/C 현황을 조회 및 출력합니다."], ["5.5.4", "L/LC관리", "Local L/C(Letter of Credit) 번호별로 L.L/C 정보를 관리합니다."], ["5.5.5", "L/LC AMEND관리", "L.L/C 자료에 대하여 L.L/C AMEND 및 AMEND 내역을 관리합니다."], ["5.5.6", "L/LC현황조회및출력", "L.L/C 현황을 조회 및 출력합니다."], ["5.6", "E/L관리", "E/L 관리 메뉴 화면입니다."], ["5.6.1", "E/L정보관리", "수출승인 (Export Licence) 번호별로 수출승인 정보를 관리합니다."], ["5.6.2", "E/L현황조회및출력", "E/L 변호별 수출승인 현황을 조회합니다"], ["5.7", "수불관리", "수불관리 메뉴 화면입니다."], ["5.7.1", "출고관리", "수주에 대한 출고자료를 처리하는 화면입니다."], ["5.7.2", "반품관리", "거래처별 / 품목별로 반품 사항을 관리합니다."], ["5.7.3", "입고관리", "제품의 입고를 관리하는 화면입니다."], ["5.7.4", "출고현황조회및출력", "출고처별, 품목코드별, 일자별로 출고 현황을 조회합니다."], ["5.7.5", "반품현황조회및출력", "반품처별, 품목코드별, 일자별로 반품 현황을 조회합니다."], ["5.7.6", "입고현황조회및출력", "입고처별, 품목코드별, 일자별로 입고 현황을 조회합니다."], ["5.7.21", "내수 L/LC Invoice작성및출력", "력 내수 및 L.L/C 로 수주한 내역 중 출고한 자료를 근거로 Invoice 를 작성 및 출력합니다."], ["5.7.97", "포장정보관리", "바코드 출고정보를 관리하는 화면입니다."], ["5.7.98", "정보변경관리", "바코드 변경정보를 작성한 자료를 바코드 출고정보를 생성하는 작업입니다."], ["5.8", "재고관리", "재고관리 메뉴 화면입니다."], ["5.8.1", "재고현황조회", "품목코드별 재고 현황을 조회합니다."], ["5.8.2", "수불현황조회", "창고별 / 품목코드별 수불현황을 조회 합니다."], ["5.8.3", "실사선별작업", "실사일자별 실사 선별작업을 수행합니다."], ["5.8.4", "실사자료관리", "실사일자별 실사 사항을 관리합니다."], ["5.8.5", "실사조정작업", "창고별로 실사 조정작업을 수행합니다."], ["5.8.6", "재고이월작업", "재고이월 및 취소작업을 수행합니다."], ["5.8.7", "재고금액평가작업", ""], ["5.9", "통관관리", "통관관리 메뉴 화면입니다."], ["5.9.1", "통관관리", "송장번호 (Invoice No) 별로 수출 통관정보를 관리합니다."], ["5.9.2", "통관현황조회및출력", "통관번호별로 통관현황을 조회합니다."], ["5.9.3", "INVOICE출력", "Invoice 를 출력합니다."], ["5.9.4", "PACKING출력", "Packing 를 출력합니다."], ["5.9.5", "LOCAL매출관리", "인수증 번호별로 Local 매출을 관리합니다."], ["5.9.6", "LOCAL매출현황조회및출력", "Local 매출현황을 조회 및 출력합니다."], ["5.10", "선적관리", "선적관리 메뉴 화면입니다."], ["5.10.1", "선적관리", "B/L 번호 (Bill of Lading) 별로 수출 선적정보를 관리합니다."], ["5.10.2", "선적현황조회및출력", "B/L 번호별 B/L 현황을 조회합니다."], ["5.10.3", "수출실적명세서", ""], ["5.10.4", "수출경비관리", "수출 프로세스별 발생경비를 관리합니다."], ["5.11", "매출관리", "매출관리 메뉴 화면입니다."], ["5.11.1", "매출관리", "매출 정보를 관리합니다."], ["5.11.2", "매출현황조회및출력", "매출번호별 매출 현황을 조회합니다."], ["5.11.3", "미매출현황조회및출력", "미매출 현황을 조회합니다."], ["5.11.4", "세금계산서발행", ""], ["5.11.5", "세금계산서출력", ""], ["5.12", "수금관리", "수금관리 메뉴 화면입니다."], ["5.12.1", "수금관리", "수금처별 수금 사항을 관리합니다."], ["5.12.2", "잔액관리", "거래처별로 현 잔액을 관리합니다."], ["5.12.3", "수금현황조회및출력", "거래처별 수금 현황을 조회합니다."], ["5.12.4", "미수금현황조회및출력", ""], ["5.12.5", "NEGO관리", "NEGO 번호별로 수출대금 매입현황을 관리합니다."], ["5.12.6", "수출대금관리", "무신용장 방식에 의한 수출 대금결제 내역을 관리합니다."], ["6.1", "기초자료관리", "자재 기초자료관리 메뉴 화면입니다."], ["6.1.1", "자재거래처·단가관리", "구매품, 외주가공품에 대하여 거래처별 발주율이나 거래처의 품목에 대한 Spec. 정보와 구매 자재에 대하여 거래처별 매입단가를 관리합니다."], ["6.1.2", "자재거래처·단가조회및출력", "자재 거래처별 단가 현황을 조회 및 출력합니다."], ["6.1.3", "수입경비코드관리", "수입시 발생하는 각종 경비에 대한 코드를 관리합니다."], ["6.2", "수급계획관리", "자재 수급계회관리 메뉴 화면입니다."], ["6.2.1", "구매요청관리", "부가적으로 필요한 구매 자재에 대해 현업 담당자가 구매요청 의뢰를 처리하는 화면입니다."], ["6.2.2", "구매요청현황조회및출력", "구매요청 현황을 조회 및 출력합니다."], ["6.2.3", "소요량조정", "자재소요량 계산이나 구매요청관리에서 입력한 내용을 수정하는 화면입니다."], ["6.3", "발주관리", "자재 발주관리 메뉴 화면입니다."], ["6.3.1", "발주확정처리", "‘구매요청관리’에서 입력한 품목에 대하여 거래처에 실제로 발주 처리하는 화면입니다."], ["6.3.2", "OFFER관리", "Offer 별 Offer 정보를 관리합니다."], ["6.3.3", "발주관리", "발주 처리할 구매 자재에 대하여 거래처에 주문을 처리하는 화면입니다."], ["6.3.4", "발주현황조회및출력", "발주 처리한 을 조회 및 출력합니다."], ["6.3.5", "미납현황조회및출력", "거래처, 품목별로 발주 처리한 후 미납된 내역을 조회 및 출력합니다."], ["6.3.6", "발주서출력", "발주서를 출력합니다."], ["6.3.7", "OFFER SHEET 출력", "OFFER SHEET 를 출력합니다."], ["6.4", "I/L관리", "I/L 관리 메뉴 화면입니다."], ["6.4.1", "I/L정보관리", "수입승인 (Import Licence) 번호별로 수입승인 정보를 관리합니다."], ["6.4.2", "I/L현황조회및출력", "수입승인번호별 / 품목코드별로 수입승인 현황을 조회 및 출력됩니다."], ["6.5", "L/C관리", "자재 L/C 관리 메뉴 화면입니다."], ["6.5.1", "L/C정보관리", "L/C (Letter of Credit) 별로 L/C 개설정보를 관리합니다."], ["6.5.2", "L/C AMEND관리", "L.L/C 자료에 대하여 L.L/C AMEND 및 AMEND 내역을 관리합니다."], ["6.5.3", "L/C현황조회및출력", "L/C 현황을 조회 및 출력합니다."], ["6.5.4", "L/LC정보관리", "Local L/C(Letter of Credit) 번호별로 L.L/C 정보를 관리합니다."], ["6.5.5", "L/LC현황조회및출력", "L.L/C 현황을 조회 및 출력합니다."], ["6.6", "선적관리", "수입 선적관리 메뉴 화면입니다."], ["6.6.1", "선적관리", "B/L 번호 (Bill of Lading) 별로 선적정보를 관리합니다."], ["6.6.2", "선적현황조회및출력", "B/L 번호별 B/L 현황을 조회합니다."], ["6.7", "통관관리", "수입 통관관리 메뉴 화면입니다."], ["6.7.1", "통관관리", "신고 (면허) 번호별로 수입통관 정보를 관리합니다."], ["6.7.2", "통관현황조회및출력", "통관번호별로 통관현황을 조회합니다."], ["6.7.3", "수입경비관리", "수입 프로세스별 발생경비를 관리합니다."], ["6.8", "수불관리", "자재 수불관리 메뉴 화면입니다."], ["6.8.1", "입고관리", "자재 창고에 입고 처리하는 화면입니다."], ["6.8.2", "출고관리", "자재창고에서 사내작업장으로 출고하는 화면입니다."], ["6.8.3", "반입관리", "생산 작업장에서 자재 창고로 반입되는 자재에 대한 반입 내역을 관리하는 화면입니다."], ["6.8.4", "반품관리", "입고된 품목 가운데 다시 거래처로 반품하는 자재를 관리하는 화면입니다."], ["6.8.5", "출고소요량조정", "작업지시별 출고 소요량을 조정합니다."], ["6.8.6", "입고현황조회및출력", "자재의 입고 현황을 조회 및 출력합니다."], ["6.8.7", "출고현황조회및출력", "자재의 출고 현황을 조회 및 출력합니다."], ["6.8.8", "미출고현황조회및출력", "자재의 미출고 현황을 조회 및 출력합니다."], ["6.8.9", "반입현황조회및출력", "자재의 반입 현황을 조회 및 출력합니다."], ["6.8.10", "반품현황조회및출력", "자재의 반품 현황을 조회 및 출력합니다."], ["6.9", "재고관리", "자재 재고관리 메뉴 화면입니다."], ["6.9.1", "재고현황조회", "품목코드별 재고 현황을 조회합니다."], ["6.9.2", "수불현황조회", "창고별 / 품목코드별 수불현황을 조회 합니다."], ["6.9.3", "실사선별작업", "실사일자별 실사 선별작업을 수행합니다."], ["6.9.4", "실사자료관리", "실사일자별 실사 사항을 관리합니다."], ["6.9.5", "실사조정작업", "창고별로 실사 조정작업을 수행합니다."], ["6.9.6", "재고이월작업", "재고이월 및 취소작업을 수행합니다."], ["6.9.7", "재고금액평가작업", ""], ["6.10", "지불관리", "자재 지불관리 메뉴 화면입니다."], ["6.10.1", "지급결의관리", "외상 매입된 입고전표나 외주가공 건에 대하여 대금 지급결의 처리를 합니다."], ["6.10.2", "지급결의현황조회및출력", "지급결의 현황을 조회 및 출력합니다."], ["6.11", "소모자재관리", "자재 소모자재관리 메뉴 화면입니다."], ["6.11.1", "구매요청관리", "소모자재 구매요청관리 메뉴화면입니다.."], ["6.11.2", "발주관리", "소모자재 발주관리 메뉴 화면입니다."], ["6.11.3", "입고관리", "소모자재 입고관리 메뉴 화면입니다."]];
+
+const MODS = [{id:"home",nm:"홈"},{id:"5",nm:"영업관리"},{id:"6",nm:"자재관리"},{sep:1},
+  {id:"2",nm:"기준정보관리",off:1},{id:"1",nm:"시스템관리",off:1},{id:"3",nm:"인사급여관리",off:1},{id:"4",nm:"회계관리",off:1},{id:"7",nm:"생산관리",off:1},{id:"8",nm:"품질관리",off:1},{id:"9",nm:"원가관리",off:1}];
+// 대아홀딩스가 wowERP에 따로 추가한 화면 (도움말 메뉴에는 없음)
+const CUSTOM = {
+  "5":[["D5.1","태국 주문 조회 (Sales Order)","sda020","태국 공장 PO를 받아 수주로 등록합니다. 지금은 엑셀 업로드, 새 화면은 태국 ERP 실시간 연동."],
+       ["D5.2","발주계산 (Request List)","sda510","수주 대비 재고·메이커 대기를 빼서 발주 수량을 계산합니다."],
+       ["D5.3","수주/재고 과부족","saled210","수주 대비 재고 부족분을 봅니다."],
+       ["D5.4","수주잔량","sda110","거래처별·품목별 수주 잔량을 봅니다."]],
+  "6":[["D6.1","Request List · 소요량","sda510","Net Requirement 자동 계산 후 바로 발주서로 넘깁니다."],
+       ["D6.2","업체별 발주서 · 발송","","선택한 품목을 업체별 발주서로 나누고 메일로 보냅니다."],
+       ["D6.3","태국 취소 PO 검토","","태국 취소 PO와 메이커 발주를 자동 대조합니다."],
+       ["D6.4","QR 입고·출고","mha010","라벨 스캔으로 입고와 태국 출고 배정을 한 번에 처리합니다."]],
+};
+// 메뉴 → 새 화면 연결
+const LINK = {
+  "D5.1":{v:"so"}, "D5.2":{v:"req"}, "D5.3":{v:"req"}, "D5.4":{v:"backlog"},
+  "5.4.3":{v:"so"}, "5.4.6":{v:"so"}, "5.4.5":{v:"backlog"}, "5.4.9":{v:"backlog"}, "5.8.1":{v:"stock"},
+  "D6.1":{v:"req"}, "D6.2":{v:"po",tab:"draft"}, "D6.3":{v:"po",tab:"cancel"}, "D6.4":{v:"qr"},
+  "6.1.1":{v:"price"}, "6.2.3":{v:"req"}, "6.3.3":{v:"po",tab:"draft"}, "6.3.6":{v:"po",tab:"draft"}, "6.3.5":{v:"openpo"},
+  "6.8.1":{v:"qr"}, "6.8.2":{v:"qr"}, "6.9.1":{v:"stock"},
+};
+// 기존 wowERP 화면 정보 (ERP 프로그램 파일 분석 기준, 일부 확인 필요)
+const INFO = {
+  "5.1.2":{tb:"SAA020T", idea:"태국 PO 업로드(sda020) 때 고객 품목코드가 자동으로 등록됩니다."},
+  "5.4.1":{id:"sda010",tb:"SCA010T · SCA020T"}, "5.4.2":{id:"sda010",tb:"SCA010T · SCA020T", idea:"태국 ERP에 등록된 주문이 자동으로 들어오면 직접 입력할 일이 거의 없어집니다."},
+  "5.4":{id:"sda110",tb:"SCA010T · SCA020T · SCZ010T"},
+  "5.7":{tb:"SDA010T"}, "5.8":{tb:"INV010T · INV020T"},
+  "5.9":{id:"sia010",tb:"SGA010T ~ SGA090T (카톤·파렛트)", idea:"QR 출고 배정 결과로 INVOICE·PACKING(카톤·파렛트 수량)을 자동으로 채웁니다. 지금은 '선박 파렛트 수량' 엑셀로 따로 계산합니다."},
+  "5.10":{id:"sja010", idea:"선박·에어 리스트(ETD별) 엑셀 대신, 출고 배정된 물량으로 선적을 바로 등록합니다."},
+  "5.11":{id:"ska010 · skb010 · ska110 · ska120",tb:"SHA010T · SHA020T"},
+  "5.12":{id:"salel010 ~ salel110"},
+  "6.1":{tb:"MAA010T · MAB010T"}, "6.3":{tb:"MDA010T · MDA020T · SCZ010T"},
+  "6.3.4":{tb:"MDA010T · MDA020T", idea:"발주 이력은 '발주 → 발송 이력' 탭에 발송 시각과 함께 자동으로 남습니다."},
+  "6.8":{id:"mha010 · mhb010 · mhd010",tb:"MJA010T"}, "6.8.6":{id:"mha110",tb:"MJA010T", idea:"거래명세서와 입고 수량 대조(지금은 '입고점검' 엑셀)를 이 화면에서 자동으로 합니다."},
+  "6.9":{tb:"INV010T · INV020T"},
+};
+const MENUIX = Object.fromEntries(MENU.map(m=>[m[0],{id:m[0],nm:m[1],d:m[2]}]));
+Object.entries(CUSTOM).forEach(([mod,arr])=>arr.forEach(([id,nm,pgm,d])=>MENUIX[id]={id,nm,d,pgm,custom:true,mod}));
+const modOf = id => id[0]==="D" ? id[1] : id.split(".")[0];
+const grpOf = id => id.split(".").slice(0,2).join(".");
+function infoOf(id){ const m=MENUIX[id]; const a=INFO[grpOf(id)]||{}, b=INFO[id]||{}; return {...a, ...b, id: m?.pgm || b.id || a.id}; }
+const state = { mod:"home", menu:null, navq:"", open:{}, view:"home", fac:"ALL", so:"ALL", maker:"ALL", onlyNeed:true, drafts:{}, sent:[], scans:[], q:"", priceMonth:"2026-12", poDate:"2026-12-14" };
 
 /* ============================== helpers ============================== */
 const $ = s => document.querySelector(s);
@@ -481,6 +538,65 @@ qr:{ t:"QR 입고·출고", s:"메이커 라벨 QR을 스캔하면 발주와 자
     </div></div>
   </div>` },
 
+
+backlog:{ t:"수주 미납현황", s:"태국 주문 중 아직 출고되지 않은 수량과, 재고·메이커 대기로 채울 수 있는지 함께 봅니다", r: () => {
+  const rows = ITEMS.filter(i=>(state.fac==="ALL"||i.fac===state.fac)&&(i.sea+i.air)>0&&matchQ(i.nm,i.cd));
+  const so = f => SO.find(s=>s.fac===f && !["done","cancel"].includes(s.st))?.no || "";
+  return `
+  <div class="toolbar"><div class="chips">${["ALL","F1","F2","F5"].map(f=>`<button class="chip ${state.fac===f?"on":""}" data-fac="${f}">${f==="ALL"?"전체 공장":f}</button>`).join("")}</div>
+  <div class="sp"></div><button class="btn" data-act="xls">엑셀</button></div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>공장</th><th>대표 PO</th><th>품목코드</th><th>품명</th><th>업체</th><th class="num">수주 미납</th><th class="num">본사 재고</th><th class="num">메이커 대기</th><th class="num">부족</th><th>상태</th></tr></thead>
+    <tbody>${rows.map(i=>{ const n=needOf(i); return `<tr><td>${fac(i.fac)}</td><td class="mono">${so(i.fac)}</td><td class="mono">${i.cd}</td><td class="em">${esc(i.nm)}</td><td>${MAKERS[i.mk].nm}</td>
+      <td class="num em">${fmt(i.sea+i.air)}</td><td class="num">${z(i.hq)}</td><td class="num">${z(i.wait)}</td><td class="num ${n?"need":"zero"}">${fmt(n)}</td>
+      <td>${n?`<button class="btn sm" data-go="req" data-mk="${i.mk}">발주 필요 →</button>`:'<span class="tag t-ok">확보됨</span>'}</td></tr>`;}).join("") || `<tr><td colspan="10" class="empty">미납이 없습니다</td></tr>`}</tbody>
+  </table></div></div>
+  <p class="note" style="margin-top:12px">wowERP 미납현황(수주수량 − 출고수량)에 재고와 메이커 대기 수량을 붙여, 미납 중 실제로 발주가 더 필요한 것만 빨갛게 보이게 했습니다.</p>`; }},
+
+stock:{ t:"재고현황", s:"품목별 본사 재고와 입고 예정, 태국 필요 수량을 한 줄에 봅니다", r: () => {
+  const rows = ITEMS.filter(i=>(state.maker==="ALL"||i.mk===state.maker)&&matchQ(i.nm,i.cd));
+  const mks = ["ALL", ...new Set(ITEMS.map(i=>i.mk))];
+  return `
+  <div class="toolbar"><div class="chips">${mks.map(m=>`<button class="chip ${state.maker===m?"on":""}" data-mk="${m}">${m==="ALL"?"전체 업체":MAKERS[m].nm}</button>`).join("")}</div></div>
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>품목코드</th><th>품명</th><th>업체</th><th>창고</th><th>단위</th><th class="num">본사 재고</th><th class="num">입고 예정</th><th class="num">태국 필요</th><th>판단</th></tr></thead>
+    <tbody>${rows.map(i=>{ const need=i.sea+i.air, have=i.hq+i.wait; const st = need===0?["필요 없음","t-gray"]: have>=need?["충분","t-ok"]: i.hq+i.wait>0?["일부 부족","t-warn"]:["부족","t-bad"];
+      return `<tr><td class="mono">${i.cd}</td><td class="em">${esc(i.nm)}</td><td>${MAKERS[i.mk].nm}</td><td>본사 (W01)</td><td>${i.unit}</td>
+      <td class="num em">${z(i.hq)}</td><td class="num">${z(i.wait)}</td><td class="num">${z(need)}</td><td><span class="tag ${st[1]}">${st[0]}</span></td></tr>`;}).join("")}</tbody>
+  </table></div></div>`; }},
+
+openpo:{ t:"발주 미납현황", s:"메이커에 낸 발주 중 아직 들어오지 않은 수량과 출고 배정 상태를 봅니다", r: () => `
+  <div class="card"><div class="tw"><table>
+    <thead><tr><th>업체</th><th>발주번호</th><th>품목코드</th><th>품명</th><th class="num">발주</th><th class="num">입고</th><th class="num">미납</th><th style="width:160px">진행</th><th>출고 배정</th></tr></thead>
+    <tbody>${OPEN_PO.filter(p=>matchQ(p.nm,p.cd,p.po)).map(p=>{ const pct=Math.min(100,Math.round(p.rcv/p.qty*100)); const left=p.qty-p.rcv;
+      return `<tr><td>${MAKERS[p.mk].nm}</td><td class="mono">${p.po}</td><td class="mono">${p.cd}</td><td class="em">${esc(p.nm)}</td><td class="num">${fmt(p.qty)}</td><td class="num">${z(p.rcv)}</td>
+      <td class="num ${left?"need":"zero"}">${fmt(left)}</td><td><div class="bar"><i style="width:${pct}%"></i></div><small class="muted">${pct}%</small></td>
+      <td>${p.alloc.map(a=>`${fac(a.fac)} ${fmt(a.qty)} <span class="muted">${a.etd}</span>`).join("<br>")}</td></tr>`;}).join("")}
+    ${state.sent.flatMap(s=>s.lines.map(l=>`<tr><td>${MAKERS[s.mk].nm}</td><td class="mono">${s.no}</td><td class="mono">${l.cd}</td><td class="em">${esc(l.nm)}</td><td class="num">${fmt(l.qty)}</td><td class="num zero">0</td><td class="num need">${fmt(l.qty)}</td><td><span class="tag t-info">오늘 발송</span></td><td class="muted">${l.due}</td></tr>`)).join("")}</tbody>
+  </table></div></div>
+  <p class="note" style="margin-top:12px">발주 화면에서 발송한 발주서는 이 표에 바로 추가됩니다. QR 입고 화면에서 라벨을 스캔하면 입고 수량과 진행률이 함께 올라갑니다.</p>` },
+
+info:{ t:"", s:"", r: () => {
+  const m = MENUIX[state.menu]; const g = MENUIX[grpOf(state.menu)]; const inf = infoOf(state.menu);
+  const sib = MENU.filter(x=>x[0].split(".").length===3 && grpOf(x[0])===grpOf(state.menu));
+  return `
+  <div class="grid g2">
+    <div class="card"><div class="card-b">
+      <span class="tag t-gray">기존 wowERP 화면 그대로</span>
+      <h3 style="margin:10px 0 6px;font-size:20px">${esc(m.nm)}</h3>
+      <p style="margin:0 0 14px;color:var(--text-2)">${esc(m.d||"도움말에 설명이 없습니다.")}</p>
+      <table class="kv"><tbody>
+        <tr><th>메뉴 위치</th><td>${MODS.find(x=>x.id===modOf(state.menu)).nm} › ${esc(g?.nm||"")} › ${esc(m.nm)} <span class="muted">(${m.id})</span></td></tr>
+        <tr><th>기존 화면 ID</th><td>${inf.id?`<span class="mono">${inf.id}</span>`:'<span class="muted">확인 필요 · DB 연결 후 메뉴표(ZBB010T)로 확인</span>'}</td></tr>
+        <tr><th>주요 테이블</th><td>${inf.tb?`<span class="mono">${inf.tb}</span>`:'<span class="muted">확인 필요</span>'}</td></tr>
+      </tbody></table>
+      ${inf.idea?`<div class="note" style="margin-top:14px"><b>개선 아이디어</b><br>${esc(inf.idea)}</div>`:""}
+      <p class="muted" style="font-size:13px;margin:14px 0 0">이 메뉴는 아직 새 화면을 만들지 않았습니다. 필요하면 다음 단계에서 만듭니다.</p>
+    </div></div>
+    <div class="card"><div class="card-h"><h3>${esc(g?.nm||"")}</h3><span class="muted" style="font-size:13px">${sib.length}개 메뉴</span></div>
+      <div class="card-b" style="padding-top:6px">${sib.map(x=>`<a href="#m/${x[0]}" style="display:flex;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:${x[0]===state.menu?"var(--brand)":"var(--text)"};${x[0]===state.menu?"font-weight:700":""}"><span class="muted mono" style="min-width:44px">${x[0]}</span>${esc(x[1])}${LINK[x[0]]?'<span class="new">새 화면</span>':""}</a>`).join("")}</div>
+    </div>
+  </div>`; }},
 price:{ t:"전선 단가", s:"매월 초 전선 기준 단가를 반영하고, 발주일이 속한 달의 단가를 자동으로 적용합니다", r: () => {
   const months = ["2026-10","2026-11","2026-12","2027-01"];
   return `
@@ -498,22 +614,89 @@ price:{ t:"전선 단가", s:"매월 초 전선 기준 단가를 반영하고, �
 };
 
 /* ============================== render / events ============================== */
+function renderTabs(){
+  $("#modtabs").innerHTML = MODS.map(m=> m.sep? '<span class="sep"></span>' :
+    `<button class="${m.id===state.mod?"on":""} ${m.off?"off":""}" data-mod="${m.id}" title="${m.off?"다음 단계에서 추가":""}">${m.nm}</button>`).join("");
+}
+function homeNav(){
+  const on = v => state.mod==="home" && state.view===v ? "on" : "";
+  const b = (id,n) => n?`<span class="badge" id="${id}">${n}</span>`:"";
+  return `<h6>오늘</h6>
+    <a href="#home" class="${on("home")}"><span class="step">⌂</span>업무 대시보드</a>
+    <h6>업무 순서</h6>
+    <a href="#so" class="${on("so")}"><span class="step">1</span>Sales Order${b("b-so",SO.filter(s=>s.st==="new").length)}</a>
+    <a href="#req" class="${on("req")}"><span class="step">2</span>Request List${b("b-req",ITEMS.filter(i=>needOf(i)>0).length)}</a>
+    <a href="#po" class="${on("po")}"><span class="step">3</span>발주 (P/O)${b("b-po",Object.keys(state.drafts).length)}</a>
+    <a href="#qr" class="${on("qr")}"><span class="step">4</span>QR 입고·출고</a>
+    <h6>기준 정보</h6>
+    <a href="#price" class="${on("price")}"><span class="step">₩</span>전선 단가</a>
+    <h6>wowERP 메뉴</h6>
+    <a href="#m/D5.1"><span class="step">5</span>영업관리 ${MENU.filter(x=>x[0].startsWith("5.")&&x[0].split(".").length===3).length}개</a>
+    <a href="#m/D6.1"><span class="step">6</span>자재관리 ${MENU.filter(x=>x[0].startsWith("6.")&&x[0].split(".").length===3).length}개</a>
+    <div class="foot">프로토타입 · 샘플 데이터<br>메뉴 구조는 wowERP 도움말 기준입니다.</div>`;
+}
+function modNav(mod){
+  const q = state.navq.trim().toLowerCase();
+  const hit = nm => !q || nm.toLowerCase().includes(q);
+  const leaf = (id,nm,num) => `<a href="#m/${id}" class="leaf ${state.menu===id?"on":""}"><span class="num">${num}</span><span>${esc(nm)}</span>${LINK[id]?'<span class="new">새 화면</span>':""}</a>`;
+  const cus = CUSTOM[mod].filter(c=>hit(c[1]));
+  const groups = MENU.filter(x=>x[0].startsWith(mod+".")&&x[0].split(".").length===2).map(g=>{
+    const kids = MENU.filter(x=>x[0].split(".").length===3&&grpOf(x[0])===g[0]&&(hit(x[1])||hit(g[1])));
+    if(!kids.length) return "";
+    const open = q || state.open[g[0]] || (state.menu&&grpOf(state.menu)===g[0]);
+    const nNew = kids.filter(k=>LINK[k[0]]).length;
+    return `<div class="grp ${open?"open":""}"><button class="grp-h" data-grp="${g[0]}">${esc(g[1])} <span class="cnt">${kids.length}${nNew?` · 새 ${nNew}`:""}</span><span class="car">▶</span></button>
+      <div class="grp-b">${kids.map(k=>leaf(k[0],k[1],k[0].split(".").slice(1).join("."))).join("")}</div></div>`;
+  }).join("");
+  return `<input class="navq" id="navq" placeholder="메뉴 검색 (예: 미납, 통관)" value="${esc(state.navq)}">
+    ${cus.length?`<h6>대아 전용 화면</h6>${cus.map(c=>leaf(c[0],c[1],"★")).join("")}`:""}
+    <h6>wowERP 메뉴</h6>${groups || '<div class="muted" style="padding:8px 10px;font-size:13px">맞는 메뉴가 없습니다</div>'}
+    <div class="foot"><span class="new" style="margin:0">새 화면</span> 표시는 새로 만든 화면이 연결된 메뉴입니다. 나머지는 기존 화면 정보와 개선 아이디어를 보여 줍니다.</div>`;
+}
+function renderNav(){
+  $("#navBody").innerHTML = state.mod==="home" ? homeNav() : modNav(state.mod);
+  $("#nav .on")?.scrollIntoView({block:"nearest"});
+}
 function render(){
   const v = VIEWS[state.view] || VIEWS.home;
-  $("#title").textContent = v.t; $("#subtitle").textContent = v.s;
+  const m = state.menu && MENUIX[state.menu];
+  if(m){
+    const mod = MODS.find(x=>x.id===modOf(m.id)).nm;
+    $("#crumb").innerHTML = `${mod} › <b>${esc(m.custom?"대아 전용 화면":(MENUIX[grpOf(m.id)]?.nm||""))}</b>`;
+    $("#title").textContent = m.nm;
+    $("#subtitle").textContent = state.view==="info" ? (m.custom? m.d : "기존 wowERP 화면") : v.s;
+  } else { $("#crumb").textContent = state.mod==="home"?"":""; $("#title").textContent = v.t; $("#subtitle").textContent = v.s; }
   $("#view").innerHTML = v.r();
-  document.querySelectorAll(".nav a").forEach(a=>a.classList.toggle("on", a.dataset.v===state.view));
-  $("#b-so").textContent = SO.filter(s=>s.st==="new").length || "";
-  $("#b-req").textContent = ITEMS.filter(i=>needOf(i)>0).length || "";
-  $("#b-po").textContent = Object.keys(state.drafts).length || "";
-  ["b-so","b-req","b-po"].forEach(id=>{ const e=document.getElementById(id); e.style.display=e.textContent?"":"none"; });
+  renderTabs(); renderNav();
   if(state.view==="qr") setTimeout(()=>$("#scan")?.focus(),0);
+}
+function navTo(h){
+  try{ if(decodeURIComponent(location.hash.slice(1))!==h) history.pushState(null,"","#"+h); }catch(_){}
+  route(h);
+}
+function route(h){
+  h = h ?? (decodeURIComponent(location.hash.slice(1)) || "home");
+  state.cur = h;
+  if(h.startsWith("m/")){
+    const id = h.slice(2); if(!MENUIX[id]) { navTo("home"); return; }
+    state.menu=id; state.mod=modOf(id);
+    const l = LINK[id];
+    if(l){ state.view=l.v; if(l.tab) state.poTab=l.tab; } else state.view="info";
+  } else { state.menu=null; state.view=VIEWS[h]?h:"home"; if(state.mod!=="home" && !["info"].includes(h)) state.mod="home"; }
+  render(); closeDrawer(); window.scrollTo(0,0);
 }
 function go(v, opt={}){
   Object.assign(state, opt);
-  if(location.hash.slice(1)!==v) location.hash=v; else { state.view=v; render(); }
+  // 영업·자재 탭 안에서는 같은 화면이 연결된 메뉴로 이동해서 메뉴 위치를 유지
+  if(state.mod!=="home"){
+    const id = [...CUSTOM[state.mod].map(c=>c[0]), ...MENU.map(x=>x[0]).filter(x=>modOf(x)===state.mod)].find(x=>LINK[x]?.v===v);
+    if(id){ if(opt.poTab) LINK[id]={...LINK[id], tab:opt.poTab}; navTo("m/"+id); return; }
+  }
+  navTo(v);
 }
-window.addEventListener("hashchange", ()=>{ state.view = location.hash.slice(1)||"home"; render(); closeDrawer(); });
+window.addEventListener("hashchange", ()=>{ const h=decodeURIComponent(location.hash.slice(1))||"home"; if(h!==state.cur) route(h); });
+window.addEventListener("popstate", ()=>route());
+document.addEventListener("click", e=>{ const a=e.target.closest('a[href^="#"]'); if(!a) return; e.preventDefault(); navTo(decodeURIComponent(a.getAttribute("href").slice(1))); }, true);
 
 function openSO(no){
   const s = SO.find(x=>x.no===no); const [l,c]=SO_ST[s.st];
@@ -609,6 +792,14 @@ function scan(code){
 }
 
 document.addEventListener("click", e=>{
+  const mt = e.target.closest("[data-mod],[data-grp]");
+  if(mt){
+    if(mt.dataset.grp){ const g=mt.dataset.grp; const el=mt.parentElement; const isOpen=el.classList.toggle("open"); state.open[g]=isOpen; return; }
+    const m=MODS.find(x=>x.id===mt.dataset.mod); if(m.off){ toast(`${m.nm}는 다음 단계에서 추가합니다`); return; }
+    state.navq="";
+    if(m.id==="home"){ state.mod="home"; go("home"); } else { navTo("m/"+CUSTOM[m.id][0][0]); }
+    return;
+  }
   const t = e.target.closest("[data-go],[data-fac],[data-sost],[data-mk],[data-so],[data-potab],[data-prev],[data-send],[data-del],[data-act],[data-qr],#mkPo,#scanBtn,#theme");
   if(!t) return;
   if(t.id==="theme"){ const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark?"light":"dark"; try{localStorage.setItem("erp-theme", r.dataset.theme);}catch(_){} return; }
@@ -642,12 +833,12 @@ document.addEventListener("keydown", e=>{
   if(e.key==="/" && !["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){ e.preventDefault(); $("#q").focus(); }
   if(e.key==="Escape"){ closeDrawer(); $("#modal").classList.remove("on"); }
 });
-$("#q").addEventListener("input", e=>{ state.q=e.target.value; if(state.view==="home"||state.view==="qr"||state.view==="price"){ return; } render(); $("#q").focus(); });
+document.addEventListener("input", e=>{ if(e.target.id==="navq"){ state.navq=e.target.value; const pos=e.target.selectionStart; renderNav(); const n=$("#navq"); n.focus(); n.setSelectionRange(pos,pos); } });
+$("#q").addEventListener("input", e=>{ state.q=e.target.value; if(["home","qr","price","info"].includes(state.view)){ return; } render(); $("#q").focus(); });
 $("#q").addEventListener("keydown", e=>{ if(e.key==="Enter" && (state.view==="home"||state.view==="price"||state.view==="qr")){ go("req"); } });
 
 try{ const th=localStorage.getItem("erp-theme"); if(th) document.documentElement.dataset.theme=th; }catch(_){}
-state.view = location.hash.slice(1) || "home";
-render();
+route();
 </script>
 </body>
 </html>
